@@ -2,6 +2,8 @@
 
 45 Lottie animations, 14 UI sounds, and Flutter widgets for navigation, loading, feedback, onboarding, forms, gestures, sheets, lists, chat, media, numbers, shopping, security, system screens and rewards. The animations follow your app theme.
 
+[Watch the bookmark, pull-to-refresh, and success animations](https://raw.githubusercontent.com/rahul14rz/lottie_motion_kit/main/media/motion-preview-animated.webp)
+
 ## Install
 
 Add the package to your Flutter app.
@@ -10,7 +12,35 @@ Add the package to your Flutter app.
 flutter pub add lottie_motion_kit
 ```
 
-## Use
+## Quick start
+
+Replace `lib/main.dart` in a Flutter app with this example to see the loading animation.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:lottie_motion_kit/lottie_motion_kit.dart';
+
+void main() {
+  runApp(
+    const Directionality(
+      textDirection: TextDirection.ltr,
+      child: ColoredBox(
+        color: Color(0xFFFFFFFF),
+        child: Center(
+          child: MotionLottie(
+            MotionAsset.spinner,
+            loop: 'loop',
+            size: 64,
+            palette: MotionPalette(),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+```
+
+## Widget examples
 
 ```dart
 import 'package:lottie_motion_kit/lottie_motion_kit.dart';

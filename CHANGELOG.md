@@ -1,6 +1,7 @@
 ## 1.0.1
 
-- Adds a source code link to the pub.dev listing.
+- Adds a source code link, an animation preview, and search topics to the pub.dev listing.
+- Adds a runnable quick-start example to the README.
 
 ## 1.0.0
 
