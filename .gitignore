@@ -1,0 +1,22 @@
+.DS_Store
+.idea/
+*.iml
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+coverage/
+/pubspec.lock
+example/pubspec.lock
+example/android/local.properties
+example/android/app/debug/
+example/android/app/profile/
+example/android/app/release/
+example/ios/Flutter/Generated.xcconfig
+example/ios/Flutter/flutter_export_environment.sh
+example/ios/Flutter/ephemeral/
+
+# Private artwork and local previews.
+/lottie/brand_splash.json
+/example/lib/catalogue.dart
+/example/lib/catalog/
+/example/test/catalogue_test.dart
