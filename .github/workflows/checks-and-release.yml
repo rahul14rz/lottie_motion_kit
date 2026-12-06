@@ -1,0 +1,49 @@
+name: Checks and release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Analyze and test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: flutter-actions/setup-flutter@6e2468fd827c4a7337cd4b835a6049b78bc0bd1f
+        with:
+          channel: stable
+          version: '3.50.2'
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: dart analyze
+      - name: Test
+        working-directory: example
+        run: flutter test --no-pub
+      - name: Check release version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(awk '/^version:/ { print $2; exit }' pubspec.yaml)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME must match the version in pubspec.yaml (v$version)."
+            exit 1
+          fi
+
+  publish:
+    name: Publish to pub.dev
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: checks
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
