@@ -1,6 +1,6 @@
 ## 1.0.1
 
-- Adds the GitHub repository link to the package metadata.
+- Adds a source code link to the pub.dev listing.
 
 ## 1.0.0
 
