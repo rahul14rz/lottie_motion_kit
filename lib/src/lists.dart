@@ -250,13 +250,14 @@ class _MotionScrollToTopState extends State<MotionScrollToTop> {
 
 /// Infinite-scroll footer. Put it after the last item (see
 /// [MotionStaggeredList.footer]); when it's built it calls [onLoad] and shows
-/// bouncing dots, and once [hasMore] is false it shows [endLabel].
+/// bouncing dots, and once [hasMore] is false it shows [endLabel]. If [onLoad]
+/// throws, it shows a [retryLabel] button.
 class MotionLoadMore extends StatefulWidget {
-  const MotionLoadMore({super.key, required this.hasMore, required this.onLoad, this.endLabel = 'You’re all caught up'});
+  const MotionLoadMore({super.key, required this.hasMore, required this.onLoad, this.endLabel = 'You’re all caught up', this.retryLabel = 'Try again'});
 
   final bool hasMore;
   final Future<void> Function() onLoad;
-  final String endLabel;
+  final String endLabel, retryLabel;
 
   @override
   State<MotionLoadMore> createState() => _MotionLoadMoreState();
@@ -264,6 +265,7 @@ class MotionLoadMore extends StatefulWidget {
 
 class _MotionLoadMoreState extends State<MotionLoadMore> {
   bool _loading = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -279,9 +281,15 @@ class _MotionLoadMoreState extends State<MotionLoadMore> {
 
   Future<void> _load() async {
     if (!mounted || _loading || !widget.hasMore) return;
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
     try {
       await widget.onLoad();
+    } catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
+      if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -295,7 +303,9 @@ class _MotionLoadMoreState extends State<MotionLoadMore> {
       child: Center(
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 320),
-          child: widget.hasMore
+          child: widget.hasMore && _failed
+              ? TextButton(key: const ValueKey('retry'), onPressed: _load, child: Text(widget.retryLabel))
+              : widget.hasMore
               ? Semantics(
                   key: const ValueKey('loading'),
                   label: 'Loading more',

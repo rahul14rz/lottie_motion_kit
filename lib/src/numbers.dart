@@ -356,7 +356,7 @@ class MotionRating extends StatelessWidget {
   final double size;
 
   void _set(BuildContext context, double dx) {
-    final v = (dx / size + .5).floor().clamp(1, count);
+    final v = ((dx / size).floor() + 1).clamp(1, count);
     if (v != value) {
       MotionFeedback.fire(context, MotionMoment.tick);
       onChanged?.call(v);
@@ -549,7 +549,9 @@ class MotionCountdown extends StatefulWidget {
 }
 
 class _MotionCountdownState extends State<MotionCountdown> with TickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: widget.duration)..addListener(_tick)..addStatusListener(_status);
+  late final _c = AnimationController(vsync: this, duration: widget.duration, animationBehavior: AnimationBehavior.preserve)
+    ..addListener(_tick)
+    ..addStatusListener(_status);
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
   late int _left = widget.duration.inSeconds;
 

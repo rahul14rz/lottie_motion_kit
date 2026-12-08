@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'haptics.dart';
@@ -10,7 +11,7 @@ import 'motion_lottie.dart';
 abstract final class MotionCelebration {
   static Future<void> show(BuildContext context) async {
     MotionFeedback.fire(context, MotionMoment.reward);
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    if (isMotionReduced(context)) return;
     final controller = MotionController();
     final entry = OverlayEntry(
       builder: (_) => IgnorePointer(

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:lottie/lottie.dart';
 
+import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'palette.dart';
@@ -77,7 +78,7 @@ class _MotionLottieState extends State<MotionLottie> with SingleTickerProviderSt
     _composition = composition;
     _animation.duration = composition.duration;
     _controller.attach(_animation, composition);
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = isMotionReduced(context);
     final rest = widget.initialMarker;
     if (rest != null) _controller.seek(rest, widget.initialAtEnd ? 1 : 0);
     if (widget.loop case final name?) {

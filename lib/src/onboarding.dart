@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'motion_lottie.dart';
@@ -41,7 +42,7 @@ class _MotionOnboardingState extends State<MotionOnboarding> {
   double _page = 0;
   int _settled = 0;
 
-  bool get _reduce => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  bool get _reduce => isMotionReduced(context);
 
   @override
   void initState() {

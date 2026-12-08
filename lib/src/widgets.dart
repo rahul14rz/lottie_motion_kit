@@ -163,6 +163,7 @@ class MotionIconToggle extends StatelessWidget {
     return Semantics(
       button: true,
       toggled: value,
+      enabled: onChanged != null,
       label: semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -297,7 +298,9 @@ class _MotionIconButtonState extends State<MotionIconButton> {
 }
 
 /// Launch screen mark. Plays the intro, waits for [ready], plays the outro,
-/// then calls [onFinished] so you can swap in the first route.
+/// then calls [onFinished] so you can swap in the first route. If [ready]
+/// fails, the error goes to [FlutterError.onError] and the splash still
+/// finishes, so check your own start-up state in [onFinished].
 class MotionSplash extends StatefulWidget {
   const MotionSplash({
     super.key,
@@ -327,9 +330,12 @@ class _MotionSplashState extends State<MotionSplash> {
     if (_started) return;
     _started = true;
     final instant = isMotionReduced(context);
+    final ready = widget.ready.then<void>((_) {}, onError: (Object error, StackTrace stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
+    });
     () async {
       await _controller.play('intro', instant: instant);
-      await widget.ready;
+      await ready;
       await _controller.play('outro', instant: instant);
       if (mounted) widget.onFinished();
     }();

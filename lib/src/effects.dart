@@ -5,8 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'haptics.dart';
 
-/// Whether the user asked the system to reduce motion.
-bool isMotionReduced(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+/// Whether the user asked the system to reduce or remove motion.
+///
+/// iOS Reduce Motion only sets `reduceMotion`, which [MediaQuery] exposes from
+/// Flutter 3.50, so it is read from the view while the kit supports 3.47.
+bool isMotionReduced(BuildContext context) =>
+    (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+    (View.maybeOf(context)?.platformDispatcher.accessibilityFeatures.reduceMotion ?? false);
 
 /// A damped spring as a [Curve], for routes and implicit animations.
 /// [seconds] is how much of the spring the curve covers, so match the

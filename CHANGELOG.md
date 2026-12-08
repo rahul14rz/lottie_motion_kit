@@ -1,3 +1,14 @@
+## 1.1.2
+
+- `MotionCountdown` no longer runs 20 times faster when the system disables animations.
+- `MotionTabBar` tabs can be activated with a screen reader.
+- `MotionRating` selects the star you tap, including its left half.
+- `MotionPinPad` accepts another attempt after `onCompleted` throws.
+- `MotionSplash` still finishes when `ready` fails.
+- `MotionLoadMore` shows a retry button when `onLoad` throws. Adds `retryLabel`.
+- Reduced motion now also follows iOS Reduce Motion.
+- The like and bookmark `MotionIconToggle`s report their enabled state to screen readers.
+
 ## 1.1.1
 
 - Adds pub.dev version, GitHub Actions status, and MIT license badges to the README.

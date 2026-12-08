@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'haptics.dart';
@@ -41,7 +42,7 @@ class _MotionProgressState extends State<MotionProgress> {
   Future<void> _sync({required bool animate}) async {
     if (!mounted) return;
     final p = widget.progress.clamp(0.0, 1.0);
-    final instant = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final instant = isMotionReduced(context);
     if (p < 1) {
       _completed = false;
       animate && !instant ? await _controller.scrub('progress', p) : _controller.seek('progress', p);

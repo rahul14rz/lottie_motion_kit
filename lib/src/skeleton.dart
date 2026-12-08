@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'navigation.dart' show motionEmphasized;
 import 'palette.dart';
 
@@ -19,7 +20,7 @@ class _MotionSkeletonState extends State<MotionSkeleton> with SingleTickerProvid
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = isMotionReduced(context);
     if (reduce) {
       _c.stop();
     } else if (!_c.isAnimating) {

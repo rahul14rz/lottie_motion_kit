@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'assets.dart';
 import 'haptics.dart';
 import 'palette.dart';
@@ -37,11 +38,16 @@ class MotionTabBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
+  void _select(BuildContext context, int i) {
+    if (i != currentIndex) MotionFeedback.fire(context, MotionMoment.tick);
+    onTap(i);
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = MotionPalette.of(context);
     final theme = Theme.of(context);
-    final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final reduce = isMotionReduced(context);
     final n = tabs.length;
     return Material(
       color: theme.colorScheme.surfaceContainer,
@@ -73,11 +79,9 @@ class MotionTabBar extends StatelessWidget {
                     selected: i == currentIndex,
                     label: tab.label,
                     excludeSemantics: true,
+                    onTap: () => _select(context, i),
                     child: InkResponse(
-                      onTap: () {
-                        if (i != currentIndex) MotionFeedback.fire(context, MotionMoment.tick);
-                        onTap(i);
-                      },
+                      onTap: () => _select(context, i),
                       radius: 36,
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         SizedBox(
@@ -150,7 +154,7 @@ class _MotionFabMenuState extends State<MotionFabMenu> with SingleTickerProvider
 
   Future<void> _toggle() async {
     MotionFeedback.fire(context, MotionMoment.select);
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (isMotionReduced(context)) {
       _c.duration = _c.reverseDuration = Duration.zero;
     }
     if (_open) {

@@ -2,6 +2,7 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'effects.dart';
 import 'geometry.dart';
 import 'navigation.dart' show motionEmphasized;
 
@@ -173,7 +174,7 @@ class _ContainerRoute<T> extends PageRoute<T> {
 
   @override
   Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (isMotionReduced(context)) {
       return FadeTransition(opacity: animation, child: child);
     }
     final screen = MediaQuery.sizeOf(context);

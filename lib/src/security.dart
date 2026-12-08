@@ -133,7 +133,12 @@ class _MotionPinPadState extends State<MotionPinPad> {
     setState(() => _pin += k);
     if (_pin.length < widget.length) return;
     setState(() => _state = _PinState.checking);
-    final ok = await widget.onCompleted(_pin);
+    var ok = false;
+    try {
+      ok = await widget.onCompleted(_pin);
+    } catch (error, stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
+    }
     if (!mounted) return;
     if (ok) {
       MotionFeedback.fire(context, MotionMoment.unlock);

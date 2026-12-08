@@ -135,6 +135,23 @@ void main() {
     expect(tester.getSemantics(find.byType(MotionSwitch)).flagsCollection.isToggled.toBoolOrNull(), isTrue);
   });
 
+  testWidgets('Like and Save expose their enabled state', (tester) async {
+    void onChanged(bool value) {}
+
+    for (final enabled in [true, false]) {
+      final callback = enabled ? onChanged : null;
+      await tester.pumpWidget(app(Column(children: [
+        MotionIconToggle.like(value: false, onChanged: callback),
+        MotionIconToggle.bookmark(value: true, onChanged: callback),
+      ])));
+
+      for (final label in ['Like', 'Save']) {
+        final node = tester.getSemantics(find.bySemanticsLabel(label));
+        expect(node.flagsCollection.isEnabled.toBoolOrNull(), enabled, reason: label);
+      }
+    }
+  });
+
   for (final physics in [const ClampingScrollPhysics(), const BouncingScrollPhysics()]) {
     for (final fails in [false, true]) {
       testWidgets('pull to refresh, ${physics.runtimeType}, ${fails ? 'failing' : 'succeeding'}', (tester) async {
