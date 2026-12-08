@@ -60,6 +60,10 @@ const successIndicator = MotionLottie(
 );
 ```
 
+## Preload animations for the next screen
+
+With version 1.1.0 or later, use `await MotionAsset.bookmark.preload()` for one asset or `await MotionAsset.preloadAll([MotionAsset.bookmark, MotionAsset.success])` for a group. Preload a small set before navigating while the current screen is visible. If the destination uses a custom `DefaultAssetBundle`, pass the same bundle to the preload call so playback can reuse the cached composition.
+
 ## Drive named segments
 
 Markers belong to individual assets. For example, `spinner` uses `loop`, `success` uses `play`, `bookmark` uses `save` and `unsave`, and `pullRefresh` uses `pull`, `release`, `refreshing`, `done`, and `failed`. Check the installed `MotionAsset` declarations or the corresponding Lottie JSON before passing a marker string.

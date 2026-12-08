@@ -1,3 +1,8 @@
+## 1.1.0
+
+- Adds `MotionAsset.preload()` and `MotionAsset.preloadAll()` to load selected Lottie compositions before a widget needs them.
+- Documents preloading in the README and bundled coding agent skill.
+
 ## 1.0.2
 
 - Bundles the `lottie-motion-kit-usage` skill for AI coding agents.

@@ -94,6 +94,7 @@ class _MotionLottieState extends State<MotionLottie> with SingleTickerProviderSt
     return Lottie.asset(
       widget.asset.assetName,
       package: MotionAsset.package,
+      bundle: DefaultAssetBundle.of(context),
       controller: _animation,
       onLoaded: _loaded,
       delegates: (widget.palette ?? MotionPalette.of(context)).delegates,

@@ -1,3 +1,6 @@
+import 'package:flutter/services.dart';
+import 'package:lottie/lottie.dart';
+
 /// The animations in the kit, with the marker names each one exposes.
 enum MotionAsset {
   /// Launch mark. Markers: `intro`, `outro`.
@@ -101,4 +104,28 @@ enum MotionAsset {
 
   /// Package that bundles the asset.
   static const package = 'lottie_motion_kit';
+
+  /// Loads this animation into the shared Lottie composition cache.
+  ///
+  /// Call after Flutter's bindings are initialized. Pass [bundle] when the
+  /// destination widget uses a custom asset bundle. Defaults to [rootBundle].
+  /// The future completes after loading, or completes with the load error.
+  Future<void> preload({AssetBundle? bundle}) async {
+    await AssetLottie(
+      assetName,
+      package: package,
+      bundle: bundle ?? rootBundle,
+    ).load();
+  }
+
+  /// Loads the selected [assets] into the shared Lottie composition cache.
+  ///
+  /// Uses the same [bundle] for each asset. See [preload] for bundle selection
+  /// and error handling.
+  static Future<void> preloadAll(
+    Iterable<MotionAsset> assets, {
+    AssetBundle? bundle,
+  }) async {
+    await Future.wait(assets.map((asset) => asset.preload(bundle: bundle)));
+  }
 }

@@ -89,6 +89,16 @@ const successIndicator = MotionLottie(
 
 Give meaningful status animations a text or semantics label in the surrounding UI. When reduced motion is enabled, `MotionLottie` holds loops on a still frame and shows the final frame for one-shot playback.
 
+### Preload animations for the next screen
+
+Warm the Lottie composition cache for a few animations while the current screen is visible. Widgets that use those assets can reuse the parsed compositions while they remain cached.
+
+```dart
+await MotionAsset.preloadAll([MotionAsset.bookmark, MotionAsset.success]);
+```
+
+For a single animation, use `await MotionAsset.bookmark.preload()`. If the destination uses a custom `DefaultAssetBundle`, pass that same bundle to `preload` or `preloadAll`.
+
 ### Pull to refresh
 
 Wrap a vertical scrollable and return the actual refresh future. A successful refresh draws a check. If the future throws, the indicator shows an error.
@@ -127,7 +137,7 @@ Flutter bundles the package's declared Lottie and sound assets when your app dep
 
 ## Package skill for coding agents
 
-Version 1.0.2 bundles `lottie-motion-kit-usage`, a skill with Flutter examples and guidance on widget choice, playback markers, theme overrides, and reduced motion. After adding or updating the dependency, run this from your app directory and select the skill.
+The package bundles `lottie-motion-kit-usage`, a skill with Flutter examples and guidance on widget choice, preloading, playback markers, theme overrides, and reduced motion. After adding or updating the dependency, run this from your app directory and select the skill.
 
 ```sh
 dart run skills@ get -p lottie_motion_kit
