@@ -1,6 +1,6 @@
 name: lottie_motion_kit
 description: Premium, recolourable Lottie motion for Flutter apps - splash, states, loaders and micro-interactions.
-version: 1.1.0
+version: 1.1.1
 repository: https://github.com/rahul14rz/lottie_motion_kit
 topics:
   - animation

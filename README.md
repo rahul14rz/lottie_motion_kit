@@ -1,5 +1,9 @@
 # Lottie Motion Kit
 
+[![pub.dev version](https://img.shields.io/pub/v/lottie_motion_kit)](https://pub.dev/packages/lottie_motion_kit)
+[![Checks and release](https://github.com/rahul14rz/lottie_motion_kit/actions/workflows/checks-and-release.yml/badge.svg?branch=main&event=push)](https://github.com/rahul14rz/lottie_motion_kit/actions/workflows/checks-and-release.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-yellow)](https://github.com/rahul14rz/lottie_motion_kit/blob/main/LICENSE)
+
 Add animated feedback to everyday Flutter interactions, from saving a bookmark to pulling to refresh. The kit includes 45 recolourable Lottie animations, ready-to-use widgets, and 14 optional feedback sounds.
 
 ![Bookmark, pull-to-refresh, and success animations rendered in Flutter](https://raw.githubusercontent.com/rahul14rz/lottie_motion_kit/main/media/motion-preview.webp)

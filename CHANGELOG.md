@@ -1,3 +1,7 @@
+## 1.1.1
+
+- Adds pub.dev version, GitHub Actions status, and MIT license badges to the README.
+
 ## 1.1.0
 
 - Adds `MotionAsset.preload()` and `MotionAsset.preloadAll()` to load selected Lottie compositions before a widget needs them.
