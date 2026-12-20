@@ -4,6 +4,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -177,16 +178,21 @@ class _MotionPinPadState extends State<MotionPinPad> {
       _PinState.right => palette.positive,
       _ => scheme.primary,
     };
+    // Keypads and digit entry keep the same order in right-to-left languages.
     return Column(
       mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
       children: [
         Semantics(
           liveRegion: true,
-          label: _state == _PinState.wrong ? 'Wrong PIN' : '${_pin.length} of ${widget.length} digits entered',
+          label: _state == _PinState.wrong
+              ? MotionLabels.of(context).wrongPin
+              : MotionLabels.of(context).pinProgress(_pin.length, widget.length),
           child: MotionShake(
             trigger: _wrong == 0 ? null : _wrong,
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
               children: [
                 for (var i = 0; i < widget.length; i++)
                   Padding(
@@ -224,6 +230,7 @@ class _MotionPinPadState extends State<MotionPinPad> {
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
               children: [
                 for (final k in row)
                   Padding(
@@ -232,7 +239,7 @@ class _MotionPinPadState extends State<MotionPinPad> {
                         ? const SizedBox.square(dimension: 72)
                         : Semantics(
                             button: true,
-                            label: k == '<' ? 'Delete' : k,
+                            label: k == '<' ? MotionLabels.of(context).delete : k,
                             child: MotionPressable(
                               scale: .88,
                               onTap: () => _key(k),

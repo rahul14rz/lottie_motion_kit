@@ -10,6 +10,7 @@ export 'src/feedback.dart';
 export 'src/forms.dart';
 export 'src/gestures.dart';
 export 'src/haptics.dart';
+export 'src/labels.dart';
 export 'src/lists.dart';
 export 'src/media.dart';
 export 'src/menus.dart';

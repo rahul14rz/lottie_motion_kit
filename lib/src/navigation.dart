@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effects.dart';
 import 'assets.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'palette.dart';
 import 'widgets.dart';
 
@@ -53,7 +54,7 @@ class MotionTabBar extends StatelessWidget {
           child: Stack(
             children: [
               AnimatedAlign(
-                alignment: Alignment(n == 1 ? 0 : -1 + 2 * currentIndex / (n - 1), -.55),
+                alignment: AlignmentDirectional(n == 1 ? 0 : -1 + 2 * currentIndex / (n - 1), -.55),
                 duration: reduce ? Duration.zero : const Duration(milliseconds: 480),
                 curve: motionLand,
                 child: FractionallySizedBox(
@@ -171,7 +172,7 @@ class _MotionFabMenuState extends State<MotionFabMenu> with SingleTickerProvider
 
   Widget _fab({required bool inOverlay}) => FloatingActionButton(
     heroTag: null,
-    tooltip: inOverlay ? 'Close' : widget.tooltip,
+    tooltip: inOverlay ? MotionLabels.of(context).close : widget.tooltip,
     onPressed: _toggle,
     child: RotationTransition(
       turns: Tween(
@@ -204,8 +205,8 @@ class _MotionFabMenuState extends State<MotionFabMenu> with SingleTickerProvider
             top: 0,
             child: CompositedTransformFollower(
               link: _link,
-              targetAnchor: Alignment.bottomRight,
-              followerAnchor: Alignment.bottomRight,
+              targetAnchor: AlignmentDirectional.bottomEnd.resolve(Directionality.of(context)),
+              followerAnchor: AlignmentDirectional.bottomEnd.resolve(Directionality.of(context)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
@@ -257,7 +258,7 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14, right: 4),
+      padding: const EdgeInsetsDirectional.only(bottom: 14, end: 4),
       child: AnimatedBuilder(
         animation: animation,
         builder: (context, row) {
@@ -266,7 +267,11 @@ class _ActionRow extends StatelessWidget {
             opacity: v.clamp(0.0, 1.0),
             child: Transform.translate(
               offset: Offset(0, (1 - v) * 28),
-              child: Transform.scale(scale: .7 + .3 * v, alignment: Alignment.centerRight, child: row),
+              child: Transform.scale(
+                scale: .7 + .3 * v,
+                alignment: AlignmentDirectional.centerEnd.resolve(Directionality.of(context)),
+                child: row,
+              ),
             ),
           );
         },

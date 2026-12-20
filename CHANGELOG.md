@@ -1,3 +1,14 @@
+## 1.2.0
+
+- Adds `MotionLabels` and `MotionLabelsScope` to translate the built-in screen reader labels and tooltips.
+- `MotionIconButton` and `MotionPlayPauseButton` tell screen readers whether they are enabled.
+- `MotionPhoto` no longer throws when its full-screen viewer closes in debug builds.
+- Right-to-left languages: `MotionCounter`, `MotionCountdown`, `MotionPinPad` and `MotionOtpField` no longer show digits or keys in reverse order.
+- Right-to-left languages: fixes the layout or touch handling of `MotionRating`, `MotionTabBar`, `MotionStepper`, `MotionSwipeToDelete`, `MotionSearchBar`, `MotionFabMenu` and `MotionCollapsingHeader`.
+- Changing `loop` or `autoplay` on a `MotionLottie` now takes effect.
+- `MotionCountdown` restarts when its `duration` changes.
+- `MotionRefresh` recovers when `onRefresh` throws before returning a future.
+
 ## 1.1.2
 
 - `MotionCountdown` no longer runs 20 times faster when the system disables animations.

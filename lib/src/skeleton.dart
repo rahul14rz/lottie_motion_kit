@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effects.dart';
 import 'navigation.dart' show motionEmphasized;
 import 'palette.dart';
+import 'labels.dart';
 
 /// Paints a moving sheen across every [SkeletonBox] below it.
 class MotionSkeleton extends StatefulWidget {
@@ -40,7 +41,7 @@ class _MotionSkeletonState extends State<MotionSkeleton> with SingleTickerProvid
     final light = base.computeLuminance() > .35;
     final sheen = Color.lerp(base, Colors.white, light ? .7 : .14)!;
     return Semantics(
-      label: 'Loading',
+      label: MotionLabels.of(context).loading,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _c,

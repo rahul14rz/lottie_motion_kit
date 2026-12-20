@@ -8,6 +8,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 
 /// A number whose digits roll like an odometer when [value] changes. Each
@@ -37,22 +38,29 @@ class MotionCounter extends StatelessWidget {
   final String prefix, suffix;
   final Duration duration;
 
-  String get text {
+  String get _sign => value < 0 ? '−' : '';
+
+  String get _number {
     final fixed = value.abs().toStringAsFixed(fractionDigits);
     final parts = fixed.split('.');
     var whole = parts[0].padLeft(minDigits, '0');
     if (separator.isNotEmpty) {
       whole = whole.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => separator);
     }
-    return '${value < 0 ? '−' : ''}$prefix$whole${parts.length > 1 ? '.${parts[1]}' : ''}$suffix';
+    return '$whole${parts.length > 1 ? '.${parts[1]}' : ''}';
   }
+
+  String get text => '$_sign$prefix$_number$suffix';
+
+  /// Hebrew, Arabic and the other right-to-left blocks.
+  static final _rtlScript = RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 
   @override
   Widget build(BuildContext context) {
     final s = DefaultTextStyle.of(context).style
         .merge(style)
         .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-    final chars = text.characters.toList();
+    final chars = _number.characters.toList();
     final digits = chars.where(_isDigit).join();
     final painter = TextPainter(
       text: TextSpan(text: '0', style: s),
@@ -75,6 +83,21 @@ class MotionCounter extends StatelessWidget {
         cells.add(Text(c, key: ValueKey('c$fromRight$c'), style: s));
       }
     }
+    Widget row(List<Widget> children, [TextDirection? direction]) => Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: direction,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: children,
+    );
+    // Right-to-left words go either side of the number in reading order.
+    // Symbols such as $ and % stay where they are written.
+    final rtlAffix = _rtlScript.hasMatch('$prefix$suffix');
+    final signed = [
+      if (_sign.isNotEmpty) Text(_sign, style: s),
+      if (!rtlAffix && prefix.isNotEmpty) Text(prefix, style: s),
+      ...cells,
+    ];
     return Semantics(
       label: text,
       child: ExcludeSemantics(
@@ -85,12 +108,11 @@ class MotionCounter extends StatelessWidget {
           child: AnimatedSize(
             duration: const Duration(milliseconds: 320),
             curve: Curves.easeOutCubic,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: cells,
-            ),
+            child: row([
+              if (rtlAffix && prefix.isNotEmpty) Text(prefix, style: s),
+              row(signed, TextDirection.ltr),
+              if (suffix.isNotEmpty) Text(suffix, style: s),
+            ], rtlAffix ? TextDirection.rtl : TextDirection.ltr),
           ),
         ),
       ),
@@ -247,8 +269,8 @@ class _MotionLineChartState extends State<MotionLineChart> with TickerProviderSt
     final values = widget.values;
     return Semantics(
       label: values.isEmpty
-          ? 'Chart'
-          : 'Chart, ${values.length} points, latest ${widget.label(values.length - 1, values.last)}',
+          ? MotionLabels.of(context).chart
+          : MotionLabels.of(context).chartSummary(values.length, widget.label(values.length - 1, values.last)),
       child: GestureDetector(
         onHorizontalDragStart: (d) => _touch(d.localPosition.dx),
         onHorizontalDragUpdate: (d) => _touch(d.localPosition.dx),
@@ -399,7 +421,9 @@ class MotionRating extends StatelessWidget {
   final int count;
   final double size;
 
-  void _set(BuildContext context, double dx) {
+  void _set(BuildContext context, double x) {
+    // Right to left, the first star is at the right edge.
+    final dx = Directionality.of(context) == TextDirection.rtl ? context.size!.width - x : x;
     final v = ((dx / size).floor() + 1).clamp(1, count);
     if (v != value) {
       MotionFeedback.fire(context, MotionMoment.tick);
@@ -412,10 +436,10 @@ class MotionRating extends StatelessWidget {
     final change = onChanged;
     return Semantics(
       slider: true,
-      label: 'Rating',
-      value: '$value of $count',
-      increasedValue: '${math.min(count, value + 1)} of $count',
-      decreasedValue: '${math.max(0, value - 1)} of $count',
+      label: MotionLabels.of(context).rating,
+      value: MotionLabels.of(context).ratingValue(value, count),
+      increasedValue: MotionLabels.of(context).ratingValue(math.min(count, value + 1), count),
+      decreasedValue: MotionLabels.of(context).ratingValue(math.max(0, value - 1), count),
       onIncrease: change == null || value >= count ? null : () => change(value + 1),
       onDecrease: change == null || value <= 0 ? null : () => change(value - 1),
       child: GestureDetector(
@@ -502,7 +526,7 @@ class MotionStepper extends StatelessWidget {
           ? Container(
               height: 3,
               color: scheme.outlineVariant,
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: TweenAnimationBuilder<double>(
                 tween: Tween(end: filled ? 1 : 0),
                 duration: const Duration(milliseconds: 380),
@@ -521,12 +545,16 @@ class MotionStepper extends StatelessWidget {
         for (var i = 0; i < steps.length; i++)
           Expanded(
             child: Semantics(
-              label:
-                  '${steps[i]}, step ${i + 1} of ${steps.length}${i < current
-                      ? ', done'
-                      : i == current
-                      ? ', current'
-                      : ''}',
+              label: MotionLabels.of(context).stepperStep(
+                steps[i],
+                i + 1,
+                steps.length,
+                i < current
+                    ? MotionStepState.done
+                    : i == current
+                    ? MotionStepState.current
+                    : MotionStepState.upcoming,
+              ),
               child: ExcludeSemantics(
                 child: Column(
                   children: [
@@ -626,12 +654,24 @@ class _MotionCountdownState extends State<MotionCountdown> with TickerProviderSt
         ..addListener(_tick)
         ..addStatusListener(_status);
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
-  late int _left = widget.duration.inSeconds;
+  late int _left = _seconds;
+
+  int get _seconds => (widget.duration.inMilliseconds / 1000).ceil();
 
   @override
   void initState() {
     super.initState();
     _c.forward();
+  }
+
+  @override
+  void didUpdateWidget(MotionCountdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration == oldWidget.duration) return;
+    _left = _seconds;
+    _c
+      ..duration = widget.duration
+      ..forward(from: 0);
   }
 
   void _tick() {
@@ -665,8 +705,8 @@ class _MotionCountdownState extends State<MotionCountdown> with TickerProviderSt
     final color = warn ? scheme.error : scheme.primary;
     final style = Theme.of(context).textTheme.headlineMedium!.copyWith(fontWeight: FontWeight.w800, color: color);
     return Semantics(
-      label: 'Time left',
-      value: '$_left seconds',
+      label: MotionLabels.of(context).timeLeft,
+      value: MotionLabels.of(context).secondsLeft(_left),
       child: SizedBox.square(
         dimension: widget.size,
         child: AnimatedBuilder(
@@ -678,6 +718,7 @@ class _MotionCountdownState extends State<MotionCountdown> with TickerProviderSt
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [

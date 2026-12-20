@@ -5,7 +5,8 @@ import 'package:lottie/lottie.dart' show LottieComposition;
 
 /// Plays named segments (Lottie markers) of a [MotionLottie].
 ///
-/// Methods called before the animation has loaded wait for it.
+/// Methods that return a future wait for the animation to load. [seek] and
+/// [jumpTo] do nothing until it has.
 class MotionController {
   AnimationController? _animation;
   LottieComposition? _composition;

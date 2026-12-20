@@ -65,9 +65,9 @@ class _MotionSwipeToDeleteState extends State<MotionSwipeToDelete> {
         child: ColoredBox(
           color: Color.lerp(scheme.errorContainer, scheme.error, grow)!,
           child: Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Padding(
-              padding: const EdgeInsets.only(right: 28),
+              padding: const EdgeInsetsDirectional.only(end: 28),
               child: AnimatedScale(
                 scale: _armed ? 1.25 : .6 + .4 * grow,
                 duration: const Duration(milliseconds: 420),

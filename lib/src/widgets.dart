@@ -4,6 +4,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 
 /// An animated on/off switch.
@@ -275,6 +276,7 @@ class _MotionIconButtonState extends State<MotionIconButton> {
     final onPressed = widget.onPressed;
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: widget.semanticLabel,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -340,7 +342,7 @@ class _MotionSplashState extends State<MotionSplash> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Loading',
+    label: MotionLabels.of(context).loading,
     child: MotionLottie(widget.asset, controller: _controller, size: widget.size),
   );
 }

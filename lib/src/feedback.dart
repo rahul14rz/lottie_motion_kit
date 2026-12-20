@@ -7,6 +7,7 @@ import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 
 /// A determinate ring with a download arrow. Set [progress] from 0 to 1;
@@ -65,7 +66,7 @@ class _MotionProgressState extends State<MotionProgress> {
   @override
   Widget build(BuildContext context) => Semantics(
     label: widget.semanticLabel,
-    value: widget.progress >= 1 ? 'Complete' : '${(widget.progress * 100).round()}%',
+    value: widget.progress >= 1 ? MotionLabels.of(context).complete : '${(widget.progress * 100).round()}%',
     child: MotionLottie(MotionAsset.progress, controller: _controller, size: widget.size),
   );
 }

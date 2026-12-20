@@ -8,6 +8,7 @@ import 'controller.dart';
 import 'motion_lottie.dart';
 import 'navigation.dart' show motionEmphasized;
 import 'palette.dart';
+import 'labels.dart';
 
 class MotionOnboardingPage {
   const MotionOnboardingPage({required this.asset, required this.title, required this.body});
@@ -167,7 +168,7 @@ class _MotionOnboardingState extends State<MotionOnboarding> {
             child: Row(
               children: [
                 Semantics(
-                  label: 'Page ${_page.round() + 1} of ${widget.pages.length}',
+                  label: MotionLabels.of(context).page(_page.round() + 1, widget.pages.length),
                   child: Row(
                     children: [
                       for (var i = 0; i <= last; i++)

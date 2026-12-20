@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'assets.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'widgets.dart';
 
 /// A checkbox whose box fills on a spring and draws its check.
@@ -109,7 +110,7 @@ class _MotionPasswordFieldState extends State<MotionPasswordField> {
       decoration: widget.decoration.copyWith(
         suffixIcon: Semantics(
           button: true,
-          label: _hidden ? 'Show password' : 'Hide password',
+          label: _hidden ? MotionLabels.of(context).showPassword : MotionLabels.of(context).hidePassword,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
@@ -230,8 +231,10 @@ class _MotionOtpFieldState extends State<MotionOtpField> {
                   ),
                 ),
                 ExcludeSemantics(
+                  // Codes read left to right in every language.
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
+                    textDirection: TextDirection.ltr,
                     children: [
                       for (var i = 0; i < widget.length; i++)
                         _OtpBox(
@@ -382,7 +385,7 @@ class _MotionSearchBarState extends State<MotionSearchBar> {
       builder: (context, box) {
         final full = box.maxWidth;
         return Align(
-          alignment: Alignment.centerRight,
+          alignment: AlignmentDirectional.centerEnd,
           child: TweenAnimationBuilder<double>(
             tween: Tween(end: _open ? 1 : 0),
             duration: Duration(milliseconds: _open ? 600 : 260),
@@ -395,7 +398,7 @@ class _MotionSearchBarState extends State<MotionSearchBar> {
               child: OverflowBox(
                 minWidth: full,
                 maxWidth: full,
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: Row(
                   children: [
                     IconButton(
@@ -424,7 +427,7 @@ class _MotionSearchBarState extends State<MotionSearchBar> {
                       child: Transform.rotate(
                         angle: (1 - t) * math.pi / 2,
                         child: IconButton(
-                          tooltip: 'Close search',
+                          tooltip: MotionLabels.of(context).closeSearch,
                           onPressed: _open ? () => _set(false) : null,
                           icon: const Icon(Icons.close),
                         ),

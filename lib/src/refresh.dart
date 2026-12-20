@@ -7,6 +7,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -111,8 +112,7 @@ class _MotionRefreshState extends State<MotionRefresh> with SingleTickerProvider
     unawaited(_reveal.animateTo(1, duration: const Duration(milliseconds: 320), curve: Curves.easeOutBack));
     var succeeded = false;
     var finished = false;
-    final work = widget
-        .onRefresh()
+    final work = Future.sync(widget.onRefresh)
         .then((_) => succeeded = true)
         .catchError((Object error, StackTrace stack) {
           FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
@@ -167,7 +167,7 @@ class _MotionRefreshState extends State<MotionRefresh> with SingleTickerProvider
           child: Center(
             child: Semantics(
               liveRegion: true,
-              label: _phase == _Phase.refreshing ? 'Refreshing' : null,
+              label: _phase == _Phase.refreshing ? MotionLabels.of(context).refreshing : null,
               child: Container(
                 width: size,
                 height: size,

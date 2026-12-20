@@ -8,6 +8,7 @@ import 'controller.dart';
 import 'effects.dart';
 import 'geometry.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -84,7 +85,13 @@ class _MotionMessageBubbleState extends State<MotionMessageBubble> with SingleTi
     final rect = rectInNavigator(_bubbleKey.currentContext!, navigator);
     MotionFeedback.fire(context, MotionMoment.pop);
     final picked = await navigator.push(
-      _ReactionRoute(anchor: rect, isMe: widget.isMe, reactions: widget.reactions, current: widget.reaction),
+      _ReactionRoute(
+        barrierLabel: MotionLabels.of(context).dismissReactions,
+        anchor: rect,
+        isMe: widget.isMe,
+        reactions: widget.reactions,
+        current: widget.reaction,
+      ),
     );
     if (picked == null || !mounted) return;
     MotionFeedback.fire(context, MotionMoment.select);
@@ -219,7 +226,12 @@ class _ReceiptState extends State<_Receipt> {
     final marker = widget.receipt.marker;
     final palette = MotionPalette.of(context).copyWith(ink: widget.color, accent: const Color(0xFF7DD8FF));
     return Semantics(
-      label: widget.receipt.name,
+      label: switch (widget.receipt) {
+        MotionReceipt.sending => MotionLabels.of(context).sending,
+        MotionReceipt.sent => MotionLabels.of(context).sent,
+        MotionReceipt.delivered => MotionLabels.of(context).delivered,
+        MotionReceipt.read => MotionLabels.of(context).read,
+      },
       child: SizedBox(
         width: 21,
         height: 14,
@@ -243,7 +255,13 @@ class _ReceiptState extends State<_Receipt> {
 }
 
 class _ReactionRoute extends PopupRoute<String> {
-  _ReactionRoute({required this.anchor, required this.isMe, required this.reactions, required this.current});
+  _ReactionRoute({
+    required this.barrierLabel,
+    required this.anchor,
+    required this.isMe,
+    required this.reactions,
+    required this.current,
+  });
 
   final Rect anchor;
   final bool isMe;
@@ -257,7 +275,7 @@ class _ReactionRoute extends PopupRoute<String> {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => 'Dismiss reactions';
+  final String barrierLabel;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 520);
@@ -383,7 +401,7 @@ class MotionTypingIndicator extends StatelessWidget {
         child: visible
             ? Semantics(
                 key: const ValueKey('typing'),
-                label: 'Typing',
+                label: MotionLabels.of(context).typing,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(

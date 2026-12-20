@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'assets.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 
 /// A list whose first screen of items cascades in, and whose later items
@@ -156,9 +157,9 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                 ),
               ),
             ),
-            Positioned(
-              left: (hasLeading ? 20 + 36 * t : 20),
-              right: 20 + header.actions.length * 48.0 * t,
+            PositionedDirectional(
+              start: (hasLeading ? 20 + 36 * t : 20),
+              end: 20 + header.actions.length * 48.0 * t,
               bottom: 20 + (kToolbarHeight / 2 - 13 - 20) * t,
               child: Text(
                 header.title,
@@ -249,7 +250,7 @@ class _MotionScrollToTopState extends State<MotionScrollToTop> {
     curve: _show ? MotionSpringCurve.bouncy : Curves.easeInCubic,
     child: FloatingActionButton.small(
       heroTag: null,
-      tooltip: 'Back to top',
+      tooltip: MotionLabels.of(context).backToTop,
       onPressed: _show ? _top : null,
       child: const Icon(Icons.arrow_upward_rounded),
     ),
@@ -323,7 +324,7 @@ class _MotionLoadMoreState extends State<MotionLoadMore> {
               : widget.hasMore
               ? Semantics(
                   key: const ValueKey('loading'),
-                  label: 'Loading more',
+                  label: MotionLabels.of(context).loadingMore,
                   child: const MotionLottie(MotionAsset.dots, loop: 'loop', size: 36),
                 )
               : Row(

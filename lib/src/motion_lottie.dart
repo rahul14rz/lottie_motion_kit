@@ -65,6 +65,25 @@ class _MotionLottieState extends State<MotionLottie> with SingleTickerProviderSt
       _controller = widget.controller ?? MotionController();
       if (_composition case final composition?) _controller.attach(_animation, composition);
     }
+    // A new asset applies its markers in [_loaded]; the old file may not have them.
+    if (widget.asset != oldWidget.asset) _composition = null;
+    if (_composition == null) return;
+    if (widget.loop != oldWidget.loop) {
+      if (widget.loop == null) _animation.stop();
+      _start();
+    } else if (widget.autoplay != oldWidget.autoplay && widget.loop == null) {
+      _start();
+    }
+  }
+
+  /// Plays [MotionLottie.loop], or failing that [MotionLottie.autoplay].
+  void _start() {
+    final reduce = isMotionReduced(context);
+    if (widget.loop case final name?) {
+      reduce ? _controller.seek(name, .5) : _controller.loop(name);
+    } else if (widget.autoplay case final name?) {
+      _controller.play(name, instant: reduce);
+    }
   }
 
   @override
@@ -78,14 +97,9 @@ class _MotionLottieState extends State<MotionLottie> with SingleTickerProviderSt
     _composition = composition;
     _animation.duration = composition.duration;
     _controller.attach(_animation, composition);
-    final reduce = isMotionReduced(context);
     final rest = widget.initialMarker;
     if (rest != null) _controller.seek(rest, widget.initialAtEnd ? 1 : 0);
-    if (widget.loop case final name?) {
-      reduce ? _controller.seek(name, .5) : _controller.loop(name);
-    } else if (widget.autoplay case final name?) {
-      _controller.play(name, instant: reduce);
-    }
+    _start();
     widget.onLoaded?.call();
   }
 

@@ -7,6 +7,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'widgets.dart';
 
@@ -21,7 +22,8 @@ class MotionPlayPauseButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: playing ? 'Pause' : 'Play',
+    enabled: onChanged != null,
+    label: playing ? MotionLabels.of(context).pause : MotionLabels.of(context).play,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onChanged == null
@@ -96,7 +98,7 @@ class _MotionWaveformState extends State<MotionWaveform> with SingleTickerProvid
     final width = widget.samples.length * (widget.barWidth + widget.gap) - widget.gap;
     return Semantics(
       slider: true,
-      label: 'Voice note',
+      label: MotionLabels.of(context).voiceNote,
       value: '${(widget.progress * 100).round()}%',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -198,7 +200,7 @@ class _MotionRecordButtonState extends State<MotionRecordButton> {
   Widget build(BuildContext context) => Semantics(
     button: true,
     toggled: _recording,
-    label: _recording ? 'Stop recording' : 'Record voice note',
+    label: _recording ? MotionLabels.of(context).stopRecording : MotionLabels.of(context).recordVoiceNote,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _toggle,
@@ -237,13 +239,19 @@ class MotionPhoto extends StatelessWidget {
     child: GestureDetector(
       onTap: () {
         MotionFeedback.fire(context, MotionMoment.tap);
+        final closeLabel = MotionLabels.of(context).close;
         Navigator.of(context).push(
           PageRouteBuilder<void>(
             opaque: false,
             transitionDuration: const Duration(milliseconds: 380),
             reverseTransitionDuration: const Duration(milliseconds: 300),
-            pageBuilder: (context, animation, _) =>
-                _PhotoViewer(tag: tag, animation: animation, radius: borderRadius, child: child),
+            pageBuilder: (context, animation, _) => _PhotoViewer(
+              closeLabel: closeLabel,
+              tag: tag,
+              animation: animation,
+              radius: borderRadius,
+              child: child,
+            ),
           ),
         );
       },
@@ -256,8 +264,15 @@ class MotionPhoto extends StatelessWidget {
 }
 
 class _PhotoViewer extends StatefulWidget {
-  const _PhotoViewer({required this.tag, required this.animation, required this.radius, required this.child});
+  const _PhotoViewer({
+    required this.closeLabel,
+    required this.tag,
+    required this.animation,
+    required this.radius,
+    required this.child,
+  });
 
+  final String closeLabel;
   final Object tag;
   final Animation<double> animation;
   final double radius;
@@ -267,7 +282,7 @@ class _PhotoViewer extends StatefulWidget {
   State<_PhotoViewer> createState() => _PhotoViewerState();
 }
 
-class _PhotoViewerState extends State<_PhotoViewer> with SingleTickerProviderStateMixin {
+class _PhotoViewerState extends State<_PhotoViewer> with TickerProviderStateMixin {
   final _zoom = TransformationController();
   late final AnimationController _back = AnimationController.unbounded(vsync: this)
     ..addListener(() => setState(() => _drag = _back.value));
@@ -360,7 +375,7 @@ class _PhotoViewerState extends State<_PhotoViewer> with SingleTickerProviderSta
             child: FadeTransition(
               opacity: widget.animation,
               child: IconButton.filledTonal(
-                tooltip: 'Close',
+                tooltip: widget.closeLabel,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close),
               ),

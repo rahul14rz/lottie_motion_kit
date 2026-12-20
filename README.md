@@ -6,9 +6,9 @@
 
 Add animated feedback to everyday Flutter interactions, from saving a bookmark to pulling to refresh. The kit includes 45 recolourable Lottie animations, ready-to-use widgets, and 14 optional feedback sounds.
 
-![Bookmark, pull-to-refresh, and success animations rendered in Flutter](https://raw.githubusercontent.com/rahul14rz/lottie_motion_kit/main/media/motion-preview.webp)
+![Animated preview of the bookmark, pull-to-refresh and success animations](https://raw.githubusercontent.com/rahul14rz/lottie_motion_kit/main/media/motion-preview-animated.webp)
 
-[Watch the animated preview](https://raw.githubusercontent.com/rahul14rz/lottie_motion_kit/main/media/motion-preview-animated.webp) · [API reference](https://pub.dev/documentation/lottie_motion_kit/latest/)
+[API reference](https://pub.dev/documentation/lottie_motion_kit/latest/)
 
 ## Install
 
@@ -138,6 +138,22 @@ Widget withMotionAccent(BuildContext context, Color accent, Widget child) {
 Widgets with tactile feedback use `MotionFeedback`. Set `MotionFeedback.hapticsEnabled = false` to disable those haptics. Sound playback is opt-in through `MotionTheme.onSound`. The callback receives a `MotionMoment` whose `assetKey` points to the bundled WAV. Use your app's audio player to play it.
 
 Flutter bundles the package's declared Lottie and sound assets when your app depends on it, including assets you never play.
+
+## Translate the built-in labels
+
+Screen reader labels and tooltips that widgets don't take as parameters are in English by default. Set your own once with `MotionLabelsScope`, above the navigator so menus and other routes see it.
+
+```dart
+MaterialApp(
+  builder: (context, child) => MotionLabelsScope(
+    labels: const MotionLabels(loading: 'Chargement', close: 'Fermer'),
+    child: child!,
+  ),
+  home: const HomePage(),
+)
+```
+
+Visible text and labels with their own parameter, such as `semanticLabel` or `nextLabel`, are still set on the widget.
 
 ## Package skill for coding agents
 

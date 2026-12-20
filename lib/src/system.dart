@@ -8,6 +8,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'widgets.dart';
 
@@ -24,7 +25,7 @@ class MotionThemeSwitch extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     toggled: isDark,
-    label: 'Dark mode',
+    label: MotionLabels.of(context).darkMode,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {

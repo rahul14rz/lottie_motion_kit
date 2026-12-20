@@ -75,5 +75,6 @@ Use one `MotionController` per rendered animation and keep it in the owning widg
 - Use `MotionLottie.palette` for one animation or wrap a subtree in `MotionTheme(palette: ..., child: ...)` to recolor it.
 - Pass a `ThemeData` from `package:material_ui/material_ui.dart` to `MotionPalette.fromTheme`. If the app imports that library, list `material_ui` as a direct dependency.
 - Provide a real text or semantics label for meaningful loading and result states. Keep decorative motion out of the semantics tree when a nearby label already conveys its meaning.
+- To translate built-in screen reader labels and tooltips, wrap the navigator in `MotionLabelsScope(labels: MotionLabels(...))` from `MaterialApp.builder`. This needs version 1.2.0 or later.
 - For sound, set `MotionTheme.onSound` only when the app opts in. Let the app's audio player play the resolved `MotionMoment.assetKey` and manage the player's lifecycle. Verify the asset-bundling instructions for the installed version before changing the app's asset declarations.
 - When verifying an integration, exercise the final state, failure or reversal where applicable, and reduced motion.

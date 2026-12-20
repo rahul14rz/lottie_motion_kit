@@ -4,6 +4,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'numbers.dart';
 
@@ -231,12 +232,14 @@ class MotionOrderTimeline extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 22, top: 3),
                       child: Semantics(
-                        label:
-                            '${step.title}${i < current
-                                ? ', done'
-                                : i == current
-                                ? ', in progress'
-                                : ''}',
+                        label: MotionLabels.of(context).timelineStep(
+                          step.title,
+                          i < current
+                              ? MotionStepState.done
+                              : i == current
+                              ? MotionStepState.current
+                              : MotionStepState.upcoming,
+                        ),
                         child: ExcludeSemantics(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

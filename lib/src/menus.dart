@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effects.dart';
 import 'geometry.dart';
 import 'haptics.dart';
+import 'labels.dart';
 
 /// One row in a [MotionContextMenu] or [MotionMenuButton].
 @immutable
@@ -28,7 +29,7 @@ class MotionContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    onLongPressHint: 'Show actions',
+    onLongPressHint: MotionLabels.of(context).showActions,
     child: MotionPressable(
       scale: .97,
       moment: null,
@@ -70,10 +71,12 @@ Future<void> showMotionMenu(
   required Rect anchor,
   required List<MotionMenuAction> actions,
   Widget? preview,
-}) => Navigator.of(context, rootNavigator: true).push(_MenuRoute(anchor: anchor, actions: actions, preview: preview));
+}) => Navigator.of(context, rootNavigator: true).push(
+  _MenuRoute(barrierLabel: MotionLabels.of(context).dismissMenu, anchor: anchor, actions: actions, preview: preview),
+);
 
 class _MenuRoute extends PopupRoute<void> {
-  _MenuRoute({required this.anchor, required this.actions, this.preview});
+  _MenuRoute({required this.barrierLabel, required this.anchor, required this.actions, this.preview});
 
   final Rect anchor;
   final List<MotionMenuAction> actions;
@@ -86,7 +89,7 @@ class _MenuRoute extends PopupRoute<void> {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => 'Dismiss menu';
+  final String barrierLabel;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 460);
