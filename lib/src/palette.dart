@@ -39,25 +39,27 @@ class MotionPalette {
 
   /// Token name to colour, matching the layer content names in the JSON.
   Map<String, Color> get tokens => {
-        'Accent': accent,
-        'Soft': soft,
-        'Ink': ink,
-        'Paper': paper,
-        'Positive': positive,
-        'Negative': negative,
-        'Love': love,
-        'Spark': spark,
-        'Muted': muted,
-        'Shadow': shadow,
-      };
+    'Accent': accent,
+    'Soft': soft,
+    'Ink': ink,
+    'Paper': paper,
+    'Positive': positive,
+    'Negative': negative,
+    'Love': love,
+    'Spark': spark,
+    'Muted': muted,
+    'Shadow': shadow,
+  };
 
   /// Lottie delegates that apply this palette to fills and strokes.
-  LottieDelegates get delegates => LottieDelegates(values: [
-        for (final MapEntry(key: token, value: color) in tokens.entries) ...[
-          ValueDelegate.color(['**', token], value: color),
-          ValueDelegate.strokeColor(['**', token], value: color),
-        ],
-      ]);
+  LottieDelegates get delegates => LottieDelegates(
+    values: [
+      for (final MapEntry(key: token, value: color) in tokens.entries) ...[
+        ValueDelegate.color(['**', token], value: color),
+        ValueDelegate.strokeColor(['**', token], value: color),
+      ],
+    ],
+  );
 
   MotionPalette copyWith({
     Color? accent,
@@ -70,29 +72,26 @@ class MotionPalette {
     Color? spark,
     Color? muted,
     Color? shadow,
-  }) =>
-      MotionPalette(
-        accent: accent ?? this.accent,
-        soft: soft ?? this.soft,
-        ink: ink ?? this.ink,
-        paper: paper ?? this.paper,
-        positive: positive ?? this.positive,
-        negative: negative ?? this.negative,
-        love: love ?? this.love,
-        spark: spark ?? this.spark,
-        muted: muted ?? this.muted,
-        shadow: shadow ?? this.shadow,
-      );
+  }) => MotionPalette(
+    accent: accent ?? this.accent,
+    soft: soft ?? this.soft,
+    ink: ink ?? this.ink,
+    paper: paper ?? this.paper,
+    positive: positive ?? this.positive,
+    negative: negative ?? this.negative,
+    love: love ?? this.love,
+    spark: spark ?? this.spark,
+    muted: muted ?? this.muted,
+    shadow: shadow ?? this.shadow,
+  );
 
   /// The nearest [MotionTheme] palette, or one derived from [Theme].
   static MotionPalette of(BuildContext context) =>
-      MotionTheme.maybeOf(context)?.palette ??
-      MotionPalette.fromTheme(Theme.of(context));
+      MotionTheme.maybeOf(context)?.palette ?? MotionPalette.fromTheme(Theme.of(context));
 
   @override
   bool operator ==(Object other) =>
-      other is MotionPalette &&
-      other.tokens.entries.every((e) => e.value == tokens[e.key]);
+      other is MotionPalette && other.tokens.entries.every((e) => e.value == tokens[e.key]);
 
   @override
   int get hashCode => Object.hashAll(tokens.values);

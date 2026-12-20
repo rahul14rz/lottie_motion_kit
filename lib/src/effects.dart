@@ -68,13 +68,16 @@ class _MotionShakeState extends State<MotionShake> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, child) {
-          final t = _c.value;
-          return Transform.translate(offset: Offset(math.sin(t * math.pi * 7) * (1 - t) * widget.distance, 0), child: child);
-        },
-        child: widget.child,
+    animation: _c,
+    builder: (context, child) {
+      final t = _c.value;
+      return Transform.translate(
+        offset: Offset(math.sin(t * math.pi * 7) * (1 - t) * widget.distance, 0),
+        child: child,
       );
+    },
+    child: widget.child,
+  );
 }
 
 /// Scales its child down while pressed and springs back on release.
@@ -103,10 +106,13 @@ class _MotionPressableState extends State<MotionPressable> with SingleTickerProv
   late final _c = AnimationController.unbounded(vsync: this, value: 1);
 
   void _down() {
-    if (!isMotionReduced(context)) _c.animateTo(widget.scale, duration: const Duration(milliseconds: 90), curve: Curves.easeOut);
+    if (!isMotionReduced(context)) {
+      _c.animateTo(widget.scale, duration: const Duration(milliseconds: 90), curve: Curves.easeOut);
+    }
   }
 
-  void _up() => _c.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 520, damping: 20), _c.value, 1, 0));
+  void _up() =>
+      _c.animateWith(SpringSimulation(const SpringDescription(mass: 1, stiffness: 520, damping: 20), _c.value, 1, 0));
 
   @override
   void dispose() {
@@ -168,7 +174,11 @@ class _MotionEntranceState extends State<MotionEntrance> with SingleTickerProvid
   late final _c = AnimationController(vsync: this, duration: widget.delay + widget.duration);
   late final Animation<double> _t = CurvedAnimation(
     parent: _c,
-    curve: Interval(widget.delay.inMicroseconds / (widget.delay + widget.duration).inMicroseconds, 1, curve: Curves.easeOutCubic),
+    curve: Interval(
+      widget.delay.inMicroseconds / (widget.delay + widget.duration).inMicroseconds,
+      1,
+      curve: Curves.easeOutCubic,
+    ),
   );
   bool _started = false;
 
@@ -192,12 +202,12 @@ class _MotionEntranceState extends State<MotionEntrance> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _t,
-        builder: (context, child) => Opacity(
-          opacity: _t.value,
-          alwaysIncludeSemantics: true, // content is there; only its entrance is delayed
-          child: Transform.translate(offset: widget.offset * (1 - _t.value), child: child),
-        ),
-        child: widget.child,
-      );
+    animation: _t,
+    builder: (context, child) => Opacity(
+      opacity: _t.value,
+      alwaysIncludeSemantics: true, // content is there; only its entrance is delayed
+      child: Transform.translate(offset: widget.offset * (1 - _t.value), child: child),
+    ),
+    child: widget.child,
+  );
 }

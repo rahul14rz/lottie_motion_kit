@@ -55,14 +55,27 @@ class _MotionStreakState extends State<MotionStreak> {
     return Semantics(
       label: '${widget.count} ${widget.label}',
       child: ExcludeSemantics(
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          MotionLottie(MotionAsset.streak, controller: _controller, size: widget.size),
-          const SizedBox(width: 4),
-          Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            MotionCounter(value: widget.count, style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.05)),
-            Text(widget.label, style: text.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ]),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MotionLottie(MotionAsset.streak, controller: _controller, size: widget.size),
+            const SizedBox(width: 4),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                MotionCounter(
+                  value: widget.count,
+                  style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800, height: 1.05),
+                ),
+                Text(
+                  widget.label,
+                  style: text.labelMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -102,29 +115,40 @@ abstract final class MotionReward {
               borderRadius: BorderRadius.circular(32),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  ExcludeSemantics(child: MotionLottie(kind.asset, autoplay: kind.marker, size: 200)),
-                  MotionEntrance(
-                    delay: const Duration(milliseconds: 380),
-                    child: Text(title, textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-                  ),
-                  if (message case final message?)
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ExcludeSemantics(child: MotionLottie(kind.asset, autoplay: kind.marker, size: 200)),
                     MotionEntrance(
-                      delay: const Duration(milliseconds: 440),
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(message, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                      delay: const Duration(milliseconds: 380),
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                       ),
                     ),
-                  const SizedBox(height: 20),
-                  MotionEntrance(
-                    delay: const Duration(milliseconds: 500),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(buttonLabel)),
+                    if (message case final message?)
+                      MotionEntrance(
+                        delay: const Duration(milliseconds: 440),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(
+                            message,
+                            textAlign: TextAlign.center,
+                            style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 20),
+                    MotionEntrance(
+                      delay: const Duration(milliseconds: 500),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(buttonLabel)),
+                      ),
                     ),
-                  ),
-                ]),
+                  ],
+                ),
               ),
             ),
           ),

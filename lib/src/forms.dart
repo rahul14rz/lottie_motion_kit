@@ -41,16 +41,25 @@ class MotionCheckbox extends StatelessWidget {
             opacity: onChanged == null ? .45 : 1,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(
-                  width: math.max(canvas, 48),
-                  height: math.max(canvas, 48),
-                  child: Center(
-                    child: MotionStateIcon(asset: MotionAsset.checkbox, value: value, onMarker: 'check', offMarker: 'uncheck', size: canvas),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: math.max(canvas, 48),
+                    height: math.max(canvas, 48),
+                    child: Center(
+                      child: MotionStateIcon(
+                        asset: MotionAsset.checkbox,
+                        value: value,
+                        onMarker: 'check',
+                        offMarker: 'uncheck',
+                        size: canvas,
+                      ),
+                    ),
                   ),
-                ),
-                if (label case final label?) Flexible(child: label),
-              ]),
+                  if (label case final label?) Flexible(child: label),
+                ],
+              ),
             ),
           ),
         ),
@@ -87,38 +96,44 @@ class _MotionPasswordFieldState extends State<MotionPasswordField> {
 
   @override
   Widget build(BuildContext context) => MotionShake(
-        trigger: widget.decoration.errorText,
-        child: TextField(
-          controller: widget.controller,
-          obscureText: _hidden,
-          enableSuggestions: false,
-          autocorrect: false,
-          onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          textInputAction: widget.textInputAction,
-          autofillHints: widget.autofillHints,
-          decoration: widget.decoration.copyWith(
-            suffixIcon: Semantics(
-              button: true,
-              label: _hidden ? 'Show password' : 'Hide password',
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  MotionFeedback.fire(context, MotionMoment.tap);
-                  setState(() => _hidden = !_hidden);
-                },
-                child: SizedBox(
-                  width: 48,
-                  height: 48,
-                  child: Center(
-                    child: MotionStateIcon(asset: MotionAsset.passwordEye, value: _hidden, onMarker: 'hide', offMarker: 'show', size: 40),
-                  ),
+    trigger: widget.decoration.errorText,
+    child: TextField(
+      controller: widget.controller,
+      obscureText: _hidden,
+      enableSuggestions: false,
+      autocorrect: false,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      decoration: widget.decoration.copyWith(
+        suffixIcon: Semantics(
+          button: true,
+          label: _hidden ? 'Show password' : 'Hide password',
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              MotionFeedback.fire(context, MotionMoment.tap);
+              setState(() => _hidden = !_hidden);
+            },
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Center(
+                child: MotionStateIcon(
+                  asset: MotionAsset.passwordEye,
+                  value: _hidden,
+                  onMarker: 'hide',
+                  offMarker: 'show',
+                  size: 40,
                 ),
               ),
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// One-time code entry: a row of boxes that pop each digit in. Set [error]
@@ -180,47 +195,58 @@ class _MotionOtpFieldState extends State<MotionOtpField> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _focus.requestFocus,
-        child: LayoutBuilder(builder: (context, box) {
-          final width = math.min(52.0, (box.maxWidth - 8.0 * widget.length) / widget.length);
-          return Stack(alignment: Alignment.center, children: [
-            Positioned(
-              left: 0,
-              top: 0,
-              width: 1,
-              height: 1,
-              child: Opacity(
-                opacity: 0,
-                child: TextField(
-                  controller: _ctrl,
-                  focusNode: _focus,
-                  autofocus: widget.autofocus,
-                  keyboardType: TextInputType.number,
-                  autofillHints: const [AutofillHints.oneTimeCode],
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(widget.length)],
-                  showCursor: false,
-                  enableInteractiveSelection: false,
-                  decoration: const InputDecoration.collapsed(hintText: ''),
-                  onChanged: (v) {
-                    MotionFeedback.fire(context, MotionMoment.tick);
-                    widget.onChanged?.call(v);
-                    if (v.length == widget.length) widget.onCompleted?.call(v);
-                  },
-                ),
-              ),
-            ),
-            ExcludeSemantics(
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (var i = 0; i < widget.length; i++)
-                  _OtpBox(
-                    width: width,
-                    char: i < text.length ? text[i] : null,
-                    active: _focus.hasFocus && i == math.min(text.length, widget.length - 1),
-                    error: widget.error,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final width = math.min(52.0, (box.maxWidth - 8.0 * widget.length) / widget.length);
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  width: 1,
+                  height: 1,
+                  child: Opacity(
+                    opacity: 0,
+                    child: TextField(
+                      controller: _ctrl,
+                      focusNode: _focus,
+                      autofocus: widget.autofocus,
+                      keyboardType: TextInputType.number,
+                      autofillHints: const [AutofillHints.oneTimeCode],
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(widget.length),
+                      ],
+                      showCursor: false,
+                      enableInteractiveSelection: false,
+                      decoration: const InputDecoration.collapsed(hintText: ''),
+                      onChanged: (v) {
+                        MotionFeedback.fire(context, MotionMoment.tick);
+                        widget.onChanged?.call(v);
+                        if (v.length == widget.length) widget.onCompleted?.call(v);
+                      },
+                    ),
                   ),
-              ]),
-            ),
-          ]);
-        }),
+                ),
+                ExcludeSemantics(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (var i = 0; i < widget.length; i++)
+                        _OtpBox(
+                          width: width,
+                          char: i < text.length ? text[i] : null,
+                          active: _focus.hasFocus && i == math.min(text.length, widget.length - 1),
+                          error: widget.error,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -236,7 +262,11 @@ class _OtpBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final border = error ? scheme.error : active ? scheme.primary : scheme.outlineVariant;
+    final border = error
+        ? scheme.error
+        : active
+        ? scheme.primary
+        : scheme.outlineVariant;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
@@ -254,13 +284,20 @@ class _OtpBox extends StatelessWidget {
         // Spring only the scale: an overshooting value can't drive opacity.
         transitionBuilder: (child, a) => FadeTransition(
           opacity: CurvedAnimation(parent: a, curve: const Interval(0, .4)),
-          child: ScaleTransition(scale: CurvedAnimation(parent: a, curve: MotionSpringCurve.bouncy), child: child),
+          child: ScaleTransition(
+            scale: CurvedAnimation(parent: a, curve: MotionSpringCurve.bouncy),
+            child: child,
+          ),
         ),
         child: char != null
-            ? Text(char!, key: ValueKey(char), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700))
+            ? Text(
+                char!,
+                key: ValueKey(char),
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              )
             : active
-                ? const _Caret(key: ValueKey('caret'))
-                : const SizedBox.shrink(),
+            ? const _Caret(key: ValueKey('caret'))
+            : const SizedBox.shrink(),
       ),
     );
   }
@@ -284,14 +321,21 @@ class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => FadeTransition(
-        opacity: _c,
-        child: Container(width: 2, height: 22, color: Theme.of(context).colorScheme.primary),
-      );
+    opacity: _c,
+    child: Container(width: 2, height: 22, color: Theme.of(context).colorScheme.primary),
+  );
 }
 
 /// A search button that springs open into a full-width field.
 class MotionSearchBar extends StatefulWidget {
-  const MotionSearchBar({super.key, this.controller, this.onChanged, this.onSubmitted, this.hintText = 'Search', this.onOpenChanged});
+  const MotionSearchBar({
+    super.key,
+    this.controller,
+    this.onChanged,
+    this.onSubmitted,
+    this.hintText = 'Search',
+    this.onOpenChanged,
+  });
 
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged, onSubmitted;
@@ -334,57 +378,65 @@ class _MotionSearchBarState extends State<MotionSearchBar> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     const h = 52.0;
-    return LayoutBuilder(builder: (context, box) {
-      final full = box.maxWidth;
-      return Align(
-        alignment: Alignment.centerRight,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(end: _open ? 1 : 0),
-          duration: Duration(milliseconds: _open ? 600 : 260),
-          curve: _open ? MotionSpringCurve.snappy : Curves.easeInCubic,
-          builder: (context, t, row) => Container(
-            width: (h + (full - h) * t).clamp(h, full),
-            height: h,
-            decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(h / 2)),
-            clipBehavior: Clip.antiAlias,
-            child: OverflowBox(
-              minWidth: full,
-              maxWidth: full,
-              alignment: Alignment.centerLeft,
-              child: Row(children: [
-                IconButton(
-                  tooltip: _open ? null : widget.hintText,
-                  onPressed: () => _set(true),
-                  icon: Transform.rotate(angle: t * -.35, child: const Icon(Icons.search)),
-                ),
-                Expanded(
-                  child: IgnorePointer(
-                    ignoring: !_open,
-                    child: Opacity(
-                      opacity: ((t - .25) / .75).clamp(0.0, 1.0),
-                      child: TextField(
-                        controller: _ctrl,
-                        focusNode: _focus,
-                        onChanged: widget.onChanged,
-                        onSubmitted: widget.onSubmitted,
-                        textInputAction: TextInputAction.search,
-                        decoration: InputDecoration.collapsed(hintText: widget.hintText),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final full = box.maxWidth;
+        return Align(
+          alignment: Alignment.centerRight,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: _open ? 1 : 0),
+            duration: Duration(milliseconds: _open ? 600 : 260),
+            curve: _open ? MotionSpringCurve.snappy : Curves.easeInCubic,
+            builder: (context, t, row) => Container(
+              width: (h + (full - h) * t).clamp(h, full),
+              height: h,
+              decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(h / 2)),
+              clipBehavior: Clip.antiAlias,
+              child: OverflowBox(
+                minWidth: full,
+                maxWidth: full,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: _open ? null : widget.hintText,
+                      onPressed: () => _set(true),
+                      icon: Transform.rotate(angle: t * -.35, child: const Icon(Icons.search)),
+                    ),
+                    Expanded(
+                      child: IgnorePointer(
+                        ignoring: !_open,
+                        child: Opacity(
+                          opacity: ((t - .25) / .75).clamp(0.0, 1.0),
+                          child: TextField(
+                            controller: _ctrl,
+                            focusNode: _focus,
+                            onChanged: widget.onChanged,
+                            onSubmitted: widget.onSubmitted,
+                            textInputAction: TextInputAction.search,
+                            decoration: InputDecoration.collapsed(hintText: widget.hintText),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    Opacity(
+                      opacity: ((t - .5) / .5).clamp(0.0, 1.0),
+                      child: Transform.rotate(
+                        angle: (1 - t) * math.pi / 2,
+                        child: IconButton(
+                          tooltip: 'Close search',
+                          onPressed: _open ? () => _set(false) : null,
+                          icon: const Icon(Icons.close),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Opacity(
-                  opacity: ((t - .5) / .5).clamp(0.0, 1.0),
-                  child: Transform.rotate(
-                    angle: (1 - t) * math.pi / 2,
-                    child: IconButton(tooltip: 'Close search', onPressed: _open ? () => _set(false) : null, icon: const Icon(Icons.close)),
-                  ),
-                ),
-              ]),
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 }

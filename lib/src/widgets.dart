@@ -8,13 +8,7 @@ import 'motion_lottie.dart';
 
 /// An animated on/off switch.
 class MotionSwitch extends StatefulWidget {
-  const MotionSwitch({
-    super.key,
-    required this.value,
-    required this.onChanged,
-    this.height = 32,
-    this.semanticLabel,
-  });
+  const MotionSwitch({super.key, required this.value, required this.onChanged, this.height = 32, this.semanticLabel});
 
   final bool value;
 
@@ -109,12 +103,12 @@ class _MotionStateIconState extends State<MotionStateIcon> {
 
   @override
   Widget build(BuildContext context) => MotionLottie(
-        widget.asset,
-        controller: _controller,
-        size: widget.size,
-        initialMarker: widget.value ? widget.onMarker : widget.offMarker,
-        initialAtEnd: true,
-      );
+    widget.asset,
+    controller: _controller,
+    size: widget.size,
+    initialMarker: widget.value ? widget.onMarker : widget.offMarker,
+    initialAtEnd: true,
+  );
 }
 
 /// A tappable two-state icon such as like or bookmark.
@@ -136,9 +130,9 @@ class MotionIconToggle extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel = 'Like',
     this.size = 64,
-  })  : asset = MotionAsset.like,
-        onMarker = 'like',
-        offMarker = 'unlike';
+  }) : asset = MotionAsset.like,
+       onMarker = 'like',
+       offMarker = 'unlike';
 
   const MotionIconToggle.bookmark({
     super.key,
@@ -146,9 +140,9 @@ class MotionIconToggle extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel = 'Save',
     this.size = 64,
-  })  : asset = MotionAsset.bookmark,
-        onMarker = 'save',
-        offMarker = 'unsave';
+  }) : asset = MotionAsset.bookmark,
+       onMarker = 'save',
+       offMarker = 'unsave';
 
   final MotionAsset asset;
   final String onMarker, offMarker;
@@ -202,9 +196,9 @@ class MotionIconButton extends StatefulWidget {
     this.controller,
     this.size = 64,
     this.resetAfter = const Duration(milliseconds: 1600),
-  })  : asset = MotionAsset.copied,
-        marker = 'copy',
-        resetMarker = 'reset';
+  }) : asset = MotionAsset.copied,
+       marker = 'copy',
+       resetMarker = 'reset';
 
   const MotionIconButton.addToCart({
     super.key,
@@ -212,10 +206,10 @@ class MotionIconButton extends StatefulWidget {
     this.semanticLabel = 'Add to cart',
     this.controller,
     this.size = 64,
-  })  : asset = MotionAsset.addToCart,
-        marker = 'add',
-        resetMarker = null,
-        resetAfter = Duration.zero;
+  }) : asset = MotionAsset.addToCart,
+       marker = 'add',
+       resetMarker = null,
+       resetAfter = Duration.zero;
 
   const MotionIconButton.bell({
     super.key,
@@ -223,10 +217,10 @@ class MotionIconButton extends StatefulWidget {
     this.semanticLabel = 'Notifications',
     this.controller,
     this.size = 64,
-  })  : asset = MotionAsset.bell,
-        marker = 'ring',
-        resetMarker = null,
-        resetAfter = Duration.zero;
+  }) : asset = MotionAsset.bell,
+       marker = 'ring',
+       resetMarker = null,
+       resetAfter = Duration.zero;
 
   const MotionIconButton.send({
     super.key,
@@ -234,10 +228,10 @@ class MotionIconButton extends StatefulWidget {
     this.semanticLabel = 'Send',
     this.controller,
     this.size = 64,
-  })  : asset = MotionAsset.send,
-        marker = 'send',
-        resetMarker = null,
-        resetAfter = Duration.zero;
+  }) : asset = MotionAsset.send,
+       marker = 'send',
+       resetMarker = null,
+       resetAfter = Duration.zero;
 
   final MotionAsset asset;
   final String marker;
@@ -330,9 +324,12 @@ class _MotionSplashState extends State<MotionSplash> {
     if (_started) return;
     _started = true;
     final instant = isMotionReduced(context);
-    final ready = widget.ready.then<void>((_) {}, onError: (Object error, StackTrace stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
-    });
+    final ready = widget.ready.then<void>(
+      (_) {},
+      onError: (Object error, StackTrace stack) {
+        FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
+      },
+    );
     () async {
       await _controller.play('intro', instant: instant);
       await ready;
@@ -343,7 +340,7 @@ class _MotionSplashState extends State<MotionSplash> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'Loading',
-        child: MotionLottie(widget.asset, controller: _controller, size: widget.size),
-      );
+    label: 'Loading',
+    child: MotionLottie(widget.asset, controller: _controller, size: widget.size),
+  );
 }

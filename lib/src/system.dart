@@ -22,28 +22,34 @@ class MotionThemeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        toggled: isDark,
-        label: 'Dark mode',
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            MotionFeedback.fire(context, isDark ? MotionMoment.toggleOff : MotionMoment.toggleOn);
-            final box = context.findRenderObject()! as RenderBox;
-            final center = box.localToGlobal(box.size.center(Offset.zero));
-            final reveal = MotionThemeReveal.maybeOf(context);
-            reveal != null ? reveal.reveal(center, () => onChanged(!isDark)) : onChanged(!isDark);
-          },
-          child: SizedBox.square(
-            dimension: size,
-            child: OverflowBox(
-              maxWidth: size * 1.4,
-              maxHeight: size * 1.4,
-              child: MotionStateIcon(asset: MotionAsset.themeToggle, value: isDark, onMarker: 'dark', offMarker: 'light', size: size * 1.4),
-            ),
+    button: true,
+    toggled: isDark,
+    label: 'Dark mode',
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        MotionFeedback.fire(context, isDark ? MotionMoment.toggleOff : MotionMoment.toggleOn);
+        final box = context.findRenderObject()! as RenderBox;
+        final center = box.localToGlobal(box.size.center(Offset.zero));
+        final reveal = MotionThemeReveal.maybeOf(context);
+        reveal != null ? reveal.reveal(center, () => onChanged(!isDark)) : onChanged(!isDark);
+      },
+      child: SizedBox.square(
+        dimension: size,
+        child: OverflowBox(
+          maxWidth: size * 1.4,
+          maxHeight: size * 1.4,
+          child: MotionStateIcon(
+            asset: MotionAsset.themeToggle,
+            value: isDark,
+            onMarker: 'dark',
+            offMarker: 'light',
+            size: size * 1.4,
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Wrap your app (e.g. in `MaterialApp.builder`) so theme changes can be
@@ -53,7 +59,8 @@ class MotionThemeReveal extends StatefulWidget {
 
   final Widget child;
 
-  static MotionThemeRevealState? maybeOf(BuildContext context) => context.findAncestorStateOfType<MotionThemeRevealState>();
+  static MotionThemeRevealState? maybeOf(BuildContext context) =>
+      context.findAncestorStateOfType<MotionThemeRevealState>();
 
   @override
   State<MotionThemeReveal> createState() => MotionThemeRevealState();
@@ -101,16 +108,23 @@ class MotionThemeRevealState extends State<MotionThemeReveal> with SingleTickerP
   }
 
   @override
-  Widget build(BuildContext context) => Stack(alignment: Alignment.topLeft, textDirection: TextDirection.ltr, children: [
-        RepaintBoundary(key: _boundary, child: widget.child),
-        if (_old case final old?)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: LayoutBuilder(builder: (context, box) {
+  Widget build(BuildContext context) => Stack(
+    alignment: Alignment.topLeft,
+    textDirection: TextDirection.ltr,
+    children: [
+      RepaintBoundary(key: _boundary, child: widget.child),
+      if (_old case final old?)
+        Positioned.fill(
+          child: IgnorePointer(
+            child: LayoutBuilder(
+              builder: (context, box) {
                 final size = box.biggest;
-                final far = [Offset.zero, Offset(size.width, 0), Offset(0, size.height), Offset(size.width, size.height)]
-                    .map((c) => (c - _center).distance)
-                    .reduce(math.max);
+                final far = [
+                  Offset.zero,
+                  Offset(size.width, 0),
+                  Offset(0, size.height),
+                  Offset(size.width, size.height),
+                ].map((c) => (c - _center).distance).reduce(math.max);
                 return AnimatedBuilder(
                   animation: _c,
                   builder: (context, _) => ClipPath(
@@ -118,10 +132,12 @@ class MotionThemeRevealState extends State<MotionThemeReveal> with SingleTickerP
                     child: RawImage(image: old, fit: BoxFit.fill, width: size.width, height: size.height),
                   ),
                 );
-              }),
+              },
             ),
           ),
-      ]);
+        ),
+    ],
+  );
 }
 
 class _Hole extends CustomClipper<Path> {
@@ -143,25 +159,62 @@ class _Hole extends CustomClipper<Path> {
 /// A full empty or error state: looping illustration, title, message and an
 /// optional action, cascading in.
 class MotionStatusView extends StatelessWidget {
-  const MotionStatusView({super.key, required this.asset, required this.title, this.message, this.actionLabel, this.onAction});
+  const MotionStatusView({
+    super.key,
+    required this.asset,
+    required this.title,
+    this.message,
+    this.actionLabel,
+    this.onAction,
+  });
 
-  const MotionStatusView.noResults({super.key, this.title = 'No results', this.message = 'Try a different word or check the spelling.', this.actionLabel, this.onAction})
-      : asset = MotionAsset.noResults;
+  const MotionStatusView.noResults({
+    super.key,
+    this.title = 'No results',
+    this.message = 'Try a different word or check the spelling.',
+    this.actionLabel,
+    this.onAction,
+  }) : asset = MotionAsset.noResults;
 
-  const MotionStatusView.notFound({super.key, this.title = 'Page not found', this.message = 'This link may be broken or the page was moved.', this.actionLabel = 'Go home', this.onAction})
-      : asset = MotionAsset.notFound;
+  const MotionStatusView.notFound({
+    super.key,
+    this.title = 'Page not found',
+    this.message = 'This link may be broken or the page was moved.',
+    this.actionLabel = 'Go home',
+    this.onAction,
+  }) : asset = MotionAsset.notFound;
 
-  const MotionStatusView.update({super.key, this.title = 'Update available', this.message = 'A new version is ready with fixes and improvements.', this.actionLabel = 'Update now', this.onAction})
-      : asset = MotionAsset.update;
+  const MotionStatusView.update({
+    super.key,
+    this.title = 'Update available',
+    this.message = 'A new version is ready with fixes and improvements.',
+    this.actionLabel = 'Update now',
+    this.onAction,
+  }) : asset = MotionAsset.update;
 
-  const MotionStatusView.maintenance({super.key, this.title = 'Back soon', this.message = 'We’re doing some maintenance. Please check again in a few minutes.', this.actionLabel, this.onAction})
-      : asset = MotionAsset.maintenance;
+  const MotionStatusView.maintenance({
+    super.key,
+    this.title = 'Back soon',
+    this.message = 'We’re doing some maintenance. Please check again in a few minutes.',
+    this.actionLabel,
+    this.onAction,
+  }) : asset = MotionAsset.maintenance;
 
-  const MotionStatusView.offline({super.key, this.title = 'You’re offline', this.message = 'Check your connection and try again.', this.actionLabel = 'Retry', this.onAction})
-      : asset = MotionAsset.offline;
+  const MotionStatusView.offline({
+    super.key,
+    this.title = 'You’re offline',
+    this.message = 'Check your connection and try again.',
+    this.actionLabel = 'Retry',
+    this.onAction,
+  }) : asset = MotionAsset.offline;
 
-  const MotionStatusView.empty({super.key, this.title = 'Nothing here yet', this.message = 'Things you save will show up here.', this.actionLabel, this.onAction})
-      : asset = MotionAsset.emptyState;
+  const MotionStatusView.empty({
+    super.key,
+    this.title = 'Nothing here yet',
+    this.message = 'Things you save will show up here.',
+    this.actionLabel,
+    this.onAction,
+  }) : asset = MotionAsset.emptyState;
 
   /// Any asset with a `loop` marker.
   final MotionAsset asset;
@@ -176,33 +229,44 @@ class MotionStatusView extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          MotionEntrance(
-            offset: const Offset(0, 12),
-            child: ExcludeSemantics(child: MotionLottie(asset, loop: 'loop', size: 200)),
-          ),
-          const SizedBox(height: 12),
-          MotionEntrance(
-            delay: const Duration(milliseconds: 90),
-            child: Text(title, textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-          ),
-          if (message case final message?)
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
             MotionEntrance(
-              delay: const Duration(milliseconds: 150),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(message, textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
+              offset: const Offset(0, 12),
+              child: ExcludeSemantics(child: MotionLottie(asset, loop: 'loop', size: 200)),
+            ),
+            const SizedBox(height: 12),
+            MotionEntrance(
+              delay: const Duration(milliseconds: 90),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
-          if (actionLabel != null && onAction != null)
-            MotionEntrance(
-              delay: const Duration(milliseconds: 210),
-              child: Padding(
-                padding: const EdgeInsets.only(top: 24),
-                child: FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+            if (message case final message?)
+              MotionEntrance(
+                delay: const Duration(milliseconds: 150),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ),
               ),
-            ),
-        ]),
+            if (actionLabel != null && onAction != null)
+              MotionEntrance(
+                delay: const Duration(milliseconds: 210),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -267,42 +331,58 @@ class _MotionPermissionState extends State<MotionPermission> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(28, 12, 28, 20),
-        child: Column(children: [
-          const Spacer(),
-          ExcludeSemantics(child: MotionLottie(widget.kind.asset, controller: _controller, size: widget.kind == MotionPermissionKind.notifications ? 180 : 240)),
-          const SizedBox(height: 20),
-          MotionEntrance(
-            delay: const Duration(milliseconds: 220),
-            child: Text(widget.title, textAlign: TextAlign.center, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-          ),
-          MotionEntrance(
-            delay: const Duration(milliseconds: 290),
-            child: Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Text(widget.message, textAlign: TextAlign.center, style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant)),
-            ),
-          ),
-          const Spacer(),
-          MotionEntrance(
-            delay: const Duration(milliseconds: 360),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                onPressed: () {
-                  MotionFeedback.fire(context, MotionMoment.select);
-                  widget.onAllow();
-                },
-                child: Text(widget.allowLabel),
+        child: Column(
+          children: [
+            const Spacer(),
+            ExcludeSemantics(
+              child: MotionLottie(
+                widget.kind.asset,
+                controller: _controller,
+                size: widget.kind == MotionPermissionKind.notifications ? 180 : 240,
               ),
             ),
-          ),
-          if (widget.onLater case final later?)
+            const SizedBox(height: 20),
             MotionEntrance(
-              delay: const Duration(milliseconds: 420),
-              child: TextButton(onPressed: later, child: Text(widget.laterLabel)),
+              delay: const Duration(milliseconds: 220),
+              child: Text(
+                widget.title,
+                textAlign: TextAlign.center,
+                style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
             ),
-        ]),
+            MotionEntrance(
+              delay: const Duration(milliseconds: 290),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  widget.message,
+                  textAlign: TextAlign.center,
+                  style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ),
+            const Spacer(),
+            MotionEntrance(
+              delay: const Duration(milliseconds: 360),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                  onPressed: () {
+                    MotionFeedback.fire(context, MotionMoment.select);
+                    widget.onAllow();
+                  },
+                  child: Text(widget.allowLabel),
+                ),
+              ),
+            ),
+            if (widget.onLater case final later?)
+              MotionEntrance(
+                delay: const Duration(milliseconds: 420),
+                child: TextButton(onPressed: later, child: Text(widget.laterLabel)),
+              ),
+          ],
+        ),
       ),
     );
   }

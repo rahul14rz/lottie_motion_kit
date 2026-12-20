@@ -8,9 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'support.dart';
 
 class _CountingBundle extends CachingAssetBundle {
-  static final _composition = utf8.encode(
-    '{"v":"5.7.0","fr":30,"ip":0,"op":30,"w":48,"h":48,"layers":[]}',
-  );
+  static final _composition = utf8.encode('{"v":"5.7.0","fr":30,"ip":0,"op":30,"w":48,"h":48,"layers":[]}');
 
   final loads = <String, int>{};
   bool failNextLoad = false;
@@ -32,9 +30,7 @@ void main() {
   final bookmarkKey = 'packages/${MotionAsset.package}/${bookmark.assetName}';
   final successKey = 'packages/${MotionAsset.package}/${success.assetName}';
 
-  testWidgets('playback reuses compositions from a grouped preload', (
-    tester,
-  ) async {
+  testWidgets('playback reuses compositions from a grouped preload', (tester) async {
     final bundle = _CountingBundle();
     await MotionAsset.preloadAll([bookmark, success, bookmark], bundle: bundle);
     await bookmark.preload(bundle: bundle);
@@ -61,21 +57,15 @@ void main() {
     expect(bundle.loads, {bookmarkKey: 1, successKey: 1});
   });
 
-  testWidgets(
-    'preloading respects bundle identity and can retry a failed load',
-    (tester) async {
-      final firstBundle = _CountingBundle();
-      final secondBundle = _CountingBundle()..failNextLoad = true;
+  testWidgets('preloading respects bundle identity and can retry a failed load', (tester) async {
+    final firstBundle = _CountingBundle();
+    final secondBundle = _CountingBundle()..failNextLoad = true;
 
-      await bookmark.preload(bundle: firstBundle);
-      await expectLater(
-        bookmark.preload(bundle: secondBundle),
-        throwsStateError,
-      );
-      await bookmark.preload(bundle: secondBundle);
+    await bookmark.preload(bundle: firstBundle);
+    await expectLater(bookmark.preload(bundle: secondBundle), throwsStateError);
+    await bookmark.preload(bundle: secondBundle);
 
-      expect(firstBundle.loads, {bookmarkKey: 1});
-      expect(secondBundle.loads, {bookmarkKey: 2});
-    },
-  );
+    expect(firstBundle.loads, {bookmarkKey: 1});
+    expect(secondBundle.loads, {bookmarkKey: 2});
+  });
 }

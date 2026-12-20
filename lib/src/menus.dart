@@ -28,17 +28,17 @@ class MotionContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        onLongPressHint: 'Show actions',
-        child: MotionPressable(
-          scale: .97,
-          moment: null,
-          onLongPress: () {
-            MotionFeedback.fire(context, MotionMoment.pop);
-            showMotionMenu(context, anchor: _rectOf(context), actions: actions, preview: child);
-          },
-          child: child,
-        ),
-      );
+    onLongPressHint: 'Show actions',
+    child: MotionPressable(
+      scale: .97,
+      moment: null,
+      onLongPress: () {
+        MotionFeedback.fire(context, MotionMoment.pop);
+        showMotionMenu(context, anchor: _rectOf(context), actions: actions, preview: child);
+      },
+      child: child,
+    ),
+  );
 }
 
 /// A button that opens a menu of [actions] growing out of it.
@@ -51,13 +51,13 @@ class MotionMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: tooltip,
-        child: MotionPressable(
-          onTap: () => showMotionMenu(context, anchor: _rectOf(context), actions: actions),
-          child: child,
-        ),
-      );
+    button: true,
+    label: tooltip,
+    child: MotionPressable(
+      onTap: () => showMotionMenu(context, anchor: _rectOf(context), actions: actions),
+      child: child,
+    ),
+  );
 }
 
 Rect _rectOf(BuildContext context) => rectInNavigator(context, Navigator.of(context, rootNavigator: true));
@@ -65,8 +65,12 @@ Rect _rectOf(BuildContext context) => rectInNavigator(context, Navigator.of(cont
 /// Shows a menu next to [anchor], in the root navigator's coordinates (see
 /// [rectInNavigator]; in a full-screen app these are global coordinates).
 /// With [preview], the screen blurs and the preview is lifted in place above it.
-Future<void> showMotionMenu(BuildContext context, {required Rect anchor, required List<MotionMenuAction> actions, Widget? preview}) =>
-    Navigator.of(context, rootNavigator: true).push(_MenuRoute(anchor: anchor, actions: actions, preview: preview));
+Future<void> showMotionMenu(
+  BuildContext context, {
+  required Rect anchor,
+  required List<MotionMenuAction> actions,
+  Widget? preview,
+}) => Navigator.of(context, rootNavigator: true).push(_MenuRoute(anchor: anchor, actions: actions, preview: preview));
 
 class _MenuRoute extends PopupRoute<void> {
   _MenuRoute({required this.anchor, required this.actions, this.preview});
@@ -111,68 +115,80 @@ class _MenuOverlay extends StatelessWidget {
     final height = route.actions.length * _itemHeight + 12;
     final below = anchor.bottom + _gap + height < size.height - pad.bottom - 16;
     final top = below ? anchor.bottom + _gap : math.max(pad.top + 8, anchor.top - _gap - height);
-    final left = (anchor.center.dx < size.width / 2 ? anchor.left : anchor.right - _width).clamp(16.0, math.max(16.0, size.width - 16 - _width)).toDouble();
+    final left = (anchor.center.dx < size.width / 2 ? anchor.left : anchor.right - _width)
+        .clamp(16.0, math.max(16.0, size.width - 16 - _width))
+        .toDouble();
     final originX = ((anchor.center.dx - left) / _width * 2 - 1).clamp(-1.0, 1.0);
-    final spring = CurvedAnimation(parent: animation, curve: MotionSpringCurve.snappy, reverseCurve: Curves.easeInCubic);
+    final spring = CurvedAnimation(
+      parent: animation,
+      curve: MotionSpringCurve.snappy,
+      reverseCurve: Curves.easeInCubic,
+    );
     final fade = CurvedAnimation(parent: animation, curve: const Interval(0, .35), reverseCurve: Curves.easeIn);
     final scheme = Theme.of(context).colorScheme;
     final dim = route.preview != null;
 
-    return Stack(children: [
-      Positioned.fill(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).pop(),
-          child: dim
-              ? AnimatedBuilder(
-                  animation: fade,
-                  builder: (context, _) => BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 12 * fade.value, sigmaY: 12 * fade.value),
-                    child: ColoredBox(color: Colors.black.withValues(alpha: .22 * fade.value)),
-                  ),
-                )
-              : const SizedBox.expand(),
-        ),
-      ),
-      if (route.preview case final preview?)
-        Positioned.fromRect(
-          rect: anchor,
-          child: IgnorePointer(
-            child: ScaleTransition(scale: Tween(begin: .97, end: 1.03).animate(spring), child: preview),
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).pop(),
+            child: dim
+                ? AnimatedBuilder(
+                    animation: fade,
+                    builder: (context, _) => BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 12 * fade.value, sigmaY: 12 * fade.value),
+                      child: ColoredBox(color: Colors.black.withValues(alpha: .22 * fade.value)),
+                    ),
+                  )
+                : const SizedBox.expand(),
           ),
         ),
-      Positioned(
-        left: left,
-        top: top,
-        width: _width,
-        child: FadeTransition(
-          opacity: fade,
-          child: ScaleTransition(
-            alignment: Alignment(originX, below ? -1 : 1),
-            scale: Tween(begin: .6, end: 1.0).animate(spring),
-            child: Material(
-              color: scheme.surfaceContainerHigh,
-              elevation: 12,
-              shadowColor: Colors.black45,
-              borderRadius: BorderRadius.circular(18),
-              clipBehavior: Clip.antiAlias,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  for (final (i, action) in route.actions.indexed) _item(context, i, action),
-                ]),
+        if (route.preview case final preview?)
+          Positioned.fromRect(
+            rect: anchor,
+            child: IgnorePointer(
+              child: ScaleTransition(scale: Tween(begin: .97, end: 1.03).animate(spring), child: preview),
+            ),
+          ),
+        Positioned(
+          left: left,
+          top: top,
+          width: _width,
+          child: FadeTransition(
+            opacity: fade,
+            child: ScaleTransition(
+              alignment: Alignment(originX, below ? -1 : 1),
+              scale: Tween(begin: .6, end: 1.0).animate(spring),
+              child: Material(
+                color: scheme.surfaceContainerHigh,
+                elevation: 12,
+                shadowColor: Colors.black45,
+                borderRadius: BorderRadius.circular(18),
+                clipBehavior: Clip.antiAlias,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [for (final (i, action) in route.actions.indexed) _item(context, i, action)],
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 
   Widget _item(BuildContext context, int i, MotionMenuAction action) {
     final n = route.actions.length;
     final start = (.08 + i * .3 / n).clamp(0.0, .6);
-    final t = CurvedAnimation(parent: animation, curve: Interval(start, math.min(1, start + .45), curve: Curves.easeOutCubic));
+    final t = CurvedAnimation(
+      parent: animation,
+      curve: Interval(start, math.min(1, start + .45), curve: Curves.easeOutCubic),
+    );
     final color = action.destructive ? Theme.of(context).colorScheme.error : null;
     return AnimatedBuilder(
       animation: t,
@@ -190,10 +206,17 @@ class _MenuOverlay extends StatelessWidget {
           height: _itemHeight,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(children: [
-              Expanded(child: Text(action.label, style: TextStyle(color: color, fontWeight: FontWeight.w500))),
-              if (action.icon case final icon?) Icon(icon, size: 20, color: color),
-            ]),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    action.label,
+                    style: TextStyle(color: color, fontWeight: FontWeight.w500),
+                  ),
+                ),
+                if (action.icon case final icon?) Icon(icon, size: 20, color: color),
+              ],
+            ),
           ),
         ),
       ),

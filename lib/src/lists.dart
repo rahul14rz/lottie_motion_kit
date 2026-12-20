@@ -50,22 +50,22 @@ class _MotionStaggeredListState extends State<MotionStaggeredList> {
 
   @override
   Widget build(BuildContext context) => ListView.builder(
-        controller: widget.controller,
-        padding: widget.padding,
-        physics: widget.physics,
-        shrinkWrap: widget.shrinkWrap,
-        itemCount: widget.itemCount + (widget.footer == null ? 0 : 1),
-        itemBuilder: (context, i) {
-          if (i == widget.itemCount) return widget.footer!;
-          final first = _seen.add(i);
-          return MotionEntrance(
-            animate: first,
-            delay: _firstScreen ? widget.stagger * math.min(i, 12) : Duration.zero,
-            offset: const Offset(0, 28),
-            child: widget.itemBuilder(context, i),
-          );
-        },
+    controller: widget.controller,
+    padding: widget.padding,
+    physics: widget.physics,
+    shrinkWrap: widget.shrinkWrap,
+    itemCount: widget.itemCount + (widget.footer == null ? 0 : 1),
+    itemBuilder: (context, i) {
+      if (i == widget.itemCount) return widget.footer!;
+      final first = _seen.add(i);
+      return MotionEntrance(
+        animate: first,
+        delay: _firstScreen ? widget.stagger * math.min(i, 12) : Duration.zero,
+        offset: const Offset(0, 28),
+        child: widget.itemBuilder(context, i),
       );
+    },
+  );
 }
 
 /// A sliver header with a parallax [background] that collapses into a
@@ -89,9 +89,9 @@ class MotionCollapsingHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SliverPersistentHeader(
-        pinned: true,
-        delegate: _HeaderDelegate(this, MediaQuery.paddingOf(context).top, Theme.of(context)),
-      );
+    pinned: true,
+    delegate: _HeaderDelegate(this, MediaQuery.paddingOf(context).top, Theme.of(context)),
+  );
 }
 
 class _HeaderDelegate extends SliverPersistentHeaderDelegate {
@@ -118,66 +118,74 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final scheme = theme.colorScheme;
     final fg = Color.lerp(Colors.white, scheme.onSurface, bar)!;
     final hasLeading = header.leading != null;
-    return LayoutBuilder(builder: (context, box) {
-      final height = box.maxHeight;
-      return Stack(fit: StackFit.expand, clipBehavior: Clip.hardEdge, children: [
-        Positioned(
-          left: 0,
-          right: 0,
-          top: -shrinkOffset * .5,
-          height: math.max(height, maxExtent),
-          child: header.background,
-        ),
-        Opacity(
-          opacity: 1 - bar,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x33000000), Color(0x00000000), Color(0x8C000000)],
-                stops: [0, .4, 1],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final height = box.maxHeight;
+        return Stack(
+          fit: StackFit.expand,
+          clipBehavior: Clip.hardEdge,
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              top: -shrinkOffset * .5,
+              height: math.max(height, maxExtent),
+              child: header.background,
+            ),
+            Opacity(
+              opacity: 1 - bar,
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x33000000), Color(0x00000000), Color(0x8C000000)],
+                    stops: [0, .4, 1],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        Opacity(
-          opacity: bar,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              border: Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: bar))),
+            Opacity(
+              opacity: bar,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  border: Border(
+                    bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: bar)),
+                  ),
+                ),
+              ),
             ),
-          ),
-        ),
-        Positioned(
-          left: (hasLeading ? 20 + 36 * t : 20),
-          right: 20 + header.actions.length * 48.0 * t,
-          bottom: 20 + (kToolbarHeight / 2 - 13 - 20) * t,
-          child: Text(
-            header.title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w800,
-              fontSize: 32 - 12 * t,
-              shadows: [Shadow(color: Colors.black.withValues(alpha: .3 * (1 - bar)), blurRadius: 12)],
+            Positioned(
+              left: (hasLeading ? 20 + 36 * t : 20),
+              right: 20 + header.actions.length * 48.0 * t,
+              bottom: 20 + (kToolbarHeight / 2 - 13 - 20) * t,
+              child: Text(
+                header.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 32 - 12 * t,
+                  shadows: [Shadow(color: Colors.black.withValues(alpha: .3 * (1 - bar)), blurRadius: 12)],
+                ),
+              ),
             ),
-          ),
-        ),
-        Positioned(
-          top: topPadding,
-          left: 4,
-          right: 4,
-          height: kToolbarHeight,
-          child: IconTheme(
-            data: IconThemeData(color: fg),
-            child: Row(children: [?header.leading, const Spacer(), ...header.actions]),
-          ),
-        ),
-      ]);
-    });
+            Positioned(
+              top: topPadding,
+              left: 4,
+              right: 4,
+              height: kToolbarHeight,
+              child: IconTheme(
+                data: IconThemeData(color: fg),
+                child: Row(children: [?header.leading, const Spacer(), ...header.actions]),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -236,16 +244,16 @@ class _MotionScrollToTopState extends State<MotionScrollToTop> {
 
   @override
   Widget build(BuildContext context) => AnimatedScale(
-        scale: _show ? 1 : 0,
-        duration: Duration(milliseconds: _show ? 520 : 200),
-        curve: _show ? MotionSpringCurve.bouncy : Curves.easeInCubic,
-        child: FloatingActionButton.small(
-          heroTag: null,
-          tooltip: 'Back to top',
-          onPressed: _show ? _top : null,
-          child: const Icon(Icons.arrow_upward_rounded),
-        ),
-      );
+    scale: _show ? 1 : 0,
+    duration: Duration(milliseconds: _show ? 520 : 200),
+    curve: _show ? MotionSpringCurve.bouncy : Curves.easeInCubic,
+    child: FloatingActionButton.small(
+      heroTag: null,
+      tooltip: 'Back to top',
+      onPressed: _show ? _top : null,
+      child: const Icon(Icons.arrow_upward_rounded),
+    ),
+  );
 }
 
 /// Infinite-scroll footer. Put it after the last item (see
@@ -253,7 +261,13 @@ class _MotionScrollToTopState extends State<MotionScrollToTop> {
 /// bouncing dots, and once [hasMore] is false it shows [endLabel]. If [onLoad]
 /// throws, it shows a [retryLabel] button.
 class MotionLoadMore extends StatefulWidget {
-  const MotionLoadMore({super.key, required this.hasMore, required this.onLoad, this.endLabel = 'You’re all caught up', this.retryLabel = 'Try again'});
+  const MotionLoadMore({
+    super.key,
+    required this.hasMore,
+    required this.onLoad,
+    this.endLabel = 'You’re all caught up',
+    this.retryLabel = 'Try again',
+  });
 
   final bool hasMore;
   final Future<void> Function() onLoad;
@@ -297,7 +311,8 @@ class _MotionLoadMoreState extends State<MotionLoadMore> {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelLarge?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    final style = Theme.of(context).textTheme.labelLarge
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     return SizedBox(
       height: 76,
       child: Center(
@@ -311,11 +326,15 @@ class _MotionLoadMoreState extends State<MotionLoadMore> {
                   label: 'Loading more',
                   child: const MotionLottie(MotionAsset.dots, loop: 'loop', size: 36),
                 )
-              : Row(key: const ValueKey('end'), mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.check_circle_outline_rounded, size: 18, color: style?.color),
-                  const SizedBox(width: 8),
-                  Text(widget.endLabel, style: style),
-                ]),
+              : Row(
+                  key: const ValueKey('end'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.check_circle_outline_rounded, size: 18, color: style?.color),
+                    const SizedBox(width: 8),
+                    Text(widget.endLabel, style: style),
+                  ],
+                ),
         ),
       ),
     );

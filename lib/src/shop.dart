@@ -37,45 +37,48 @@ class _MotionQuantityState extends State<MotionQuantity> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     Widget button(IconData icon, String label, int by, bool enabled) => Semantics(
-          button: true,
-          label: label,
-          child: MotionPressable(
-            scale: .85,
-            moment: null,
-            onTap: () => _step(by),
-            child: SizedBox.square(
-              dimension: 44,
-              child: Icon(icon, size: 20, color: enabled ? scheme.onSurface : scheme.onSurface.withValues(alpha: .35)),
-            ),
-          ),
-        );
+      button: true,
+      label: label,
+      child: MotionPressable(
+        scale: .85,
+        moment: null,
+        onTap: () => _step(by),
+        child: SizedBox.square(
+          dimension: 44,
+          child: Icon(icon, size: 20, color: enabled ? scheme.onSurface : scheme.onSurface.withValues(alpha: .35)),
+        ),
+      ),
+    );
     return MotionShake(
       trigger: _limitHits == 0 ? null : _limitHits,
       haptic: false,
       distance: 6,
       child: Container(
         decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(24)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          button(Icons.remove_rounded, 'Decrease', -1, widget.value > widget.min),
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 28),
-            child: Center(
-              child: TweenAnimationBuilder<double>(
-                key: ValueKey(widget.value),
-                tween: Tween(begin: 1.25, end: 1),
-                duration: const Duration(milliseconds: 420),
-                curve: MotionSpringCurve.bouncy,
-                builder: (context, s, child) => Transform.scale(scale: s, child: child),
-                child: MotionCounter(
-                  value: widget.value,
-                  duration: const Duration(milliseconds: 360),
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button(Icons.remove_rounded, 'Decrease', -1, widget.value > widget.min),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 28),
+              child: Center(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(widget.value),
+                  tween: Tween(begin: 1.25, end: 1),
+                  duration: const Duration(milliseconds: 420),
+                  curve: MotionSpringCurve.bouncy,
+                  builder: (context, s, child) => Transform.scale(scale: s, child: child),
+                  child: MotionCounter(
+                    value: widget.value,
+                    duration: const Duration(milliseconds: 360),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
-          ),
-          button(Icons.add_rounded, 'Increase', 1, widget.value < widget.max),
-        ]),
+            button(Icons.add_rounded, 'Increase', 1, widget.value < widget.max),
+          ],
+        ),
       ),
     );
   }
@@ -138,22 +141,32 @@ class _MotionPaymentState extends State<MotionPayment> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final label = switch (_ok) { null => widget.processingLabel, true => widget.successLabel, false => widget.declinedLabel };
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      MotionLottie(MotionAsset.payment, controller: _controller, size: widget.size),
-      AnimatedSwitcher(
-        duration: const Duration(milliseconds: 320),
-        transitionBuilder: (child, a) => FadeTransition(
-          opacity: a,
-          child: SlideTransition(position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(a), child: child),
+    final label = switch (_ok) {
+      null => widget.processingLabel,
+      true => widget.successLabel,
+      false => widget.declinedLabel,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MotionLottie(MotionAsset.payment, controller: _controller, size: widget.size),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 320),
+          transitionBuilder: (child, a) => FadeTransition(
+            opacity: a,
+            child: SlideTransition(
+              position: Tween(begin: const Offset(0, .4), end: Offset.zero).animate(a),
+              child: child,
+            ),
+          ),
+          child: Semantics(
+            key: ValueKey(label),
+            liveRegion: true,
+            child: Text(label, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          ),
         ),
-        child: Semantics(
-          key: ValueKey(label),
-          liveRegion: true,
-          child: Text(label, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -178,62 +191,78 @@ class MotionOrderTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Column(children: [
-      for (final (i, step) in steps.indexed)
-        MotionEntrance(
-          delay: Duration(milliseconds: 70 * i),
-          offset: const Offset(16, 0),
-          child: IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(
-                width: 32,
-                child: Column(children: [
-                  _TimelineDot(done: i < current, active: i == current),
-                  if (i < steps.length - 1)
-                    Expanded(
-                      child: Container(
-                        width: 3,
-                        margin: const EdgeInsets.symmetric(vertical: 2),
-                        color: scheme.outlineVariant,
-                        alignment: Alignment.topCenter,
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: i < current ? 1 : 0),
-                          duration: const Duration(milliseconds: 520),
-                          curve: Curves.easeInOutCubic,
-                          // Painted, not a FractionallySizedBox: at 0 its intrinsic height is infinite.
-                          builder: (context, f, _) => CustomPaint(size: Size.infinite, painter: _LineFill(f, scheme.primary)),
+    return Column(
+      children: [
+        for (final (i, step) in steps.indexed)
+          MotionEntrance(
+            delay: Duration(milliseconds: 70 * i),
+            offset: const Offset(16, 0),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: 32,
+                    child: Column(
+                      children: [
+                        _TimelineDot(done: i < current, active: i == current),
+                        if (i < steps.length - 1)
+                          Expanded(
+                            child: Container(
+                              width: 3,
+                              margin: const EdgeInsets.symmetric(vertical: 2),
+                              color: scheme.outlineVariant,
+                              alignment: Alignment.topCenter,
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(end: i < current ? 1 : 0),
+                                duration: const Duration(milliseconds: 520),
+                                curve: Curves.easeInOutCubic,
+                                // Painted, not a FractionallySizedBox: at 0 its intrinsic height is infinite.
+                                builder: (context, f, _) =>
+                                    CustomPaint(size: Size.infinite, painter: _LineFill(f, scheme.primary)),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 22, top: 3),
+                      child: Semantics(
+                        label:
+                            '${step.title}${i < current
+                                ? ', done'
+                                : i == current
+                                ? ', in progress'
+                                : ''}',
+                        child: ExcludeSemantics(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 250),
+                                style: text.titleSmall!.copyWith(
+                                  color: i <= current ? scheme.onSurface : scheme.onSurfaceVariant,
+                                  fontWeight: i == current ? FontWeight.w800 : FontWeight.w600,
+                                ),
+                                child: Text(step.title),
+                              ),
+                              if (step.subtitle case final sub?)
+                                Text(sub, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 22, top: 3),
-                  child: Semantics(
-                    label: '${step.title}${i < current ? ', done' : i == current ? ', in progress' : ''}',
-                    child: ExcludeSemantics(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 250),
-                          style: text.titleSmall!.copyWith(
-                            color: i <= current ? scheme.onSurface : scheme.onSurfaceVariant,
-                            fontWeight: i == current ? FontWeight.w800 : FontWeight.w600,
-                          ),
-                          child: Text(step.title),
-                        ),
-                        if (step.subtitle case final sub?)
-                          Text(sub, style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-                      ]),
-                    ),
                   ),
-                ),
+                ],
               ),
-            ]),
+            ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -244,7 +273,8 @@ class _LineFill extends CustomPainter {
   final Color color;
 
   @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(Offset.zero & Size(size.width, size.height * fraction), Paint()..color = color);
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Offset.zero & Size(size.width, size.height * fraction), Paint()..color = color);
 
   @override
   bool shouldRepaint(_LineFill old) => old.fraction != fraction || old.color != color;
@@ -294,34 +324,46 @@ class _TimelineDotState extends State<_TimelineDot> with SingleTickerProviderSta
     final scheme = Theme.of(context).colorScheme;
     return SizedBox.square(
       dimension: 28,
-      child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
-        if (widget.active)
-          AnimatedBuilder(
-            animation: _pulse,
-            builder: (context, _) => Container(
-              width: 16 + 22 * _pulse.value,
-              height: 16 + 22 * _pulse.value,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: scheme.primary.withValues(alpha: .35 * (1 - _pulse.value))),
+      child: Stack(
+        alignment: Alignment.center,
+        clipBehavior: Clip.none,
+        children: [
+          if (widget.active)
+            AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, _) => Container(
+                width: 16 + 22 * _pulse.value,
+                height: 16 + 22 * _pulse.value,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.primary.withValues(alpha: .35 * (1 - _pulse.value)),
+                ),
+              ),
+            ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 320),
+            width: widget.done ? 24 : 18,
+            height: widget.done ? 24 : 18,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: widget.done || widget.active ? scheme.primary : scheme.surface,
+              border: Border.all(
+                color: widget.done || widget.active ? scheme.primary : scheme.outlineVariant,
+                width: 2.5,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 460),
+              switchInCurve: MotionSpringCurve.bouncy,
+              transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+              child: widget.done
+                  ? Icon(Icons.check_rounded, key: const ValueKey('done'), size: 15, color: scheme.onPrimary)
+                  : const SizedBox.shrink(),
             ),
           ),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 320),
-          width: widget.done ? 24 : 18,
-          height: widget.done ? 24 : 18,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: widget.done || widget.active ? scheme.primary : scheme.surface,
-            border: Border.all(color: widget.done || widget.active ? scheme.primary : scheme.outlineVariant, width: 2.5),
-          ),
-          alignment: Alignment.center,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 460),
-            switchInCurve: MotionSpringCurve.bouncy,
-            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
-            child: widget.done ? Icon(Icons.check_rounded, key: const ValueKey('done'), size: 15, color: scheme.onPrimary) : const SizedBox.shrink(),
-          ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

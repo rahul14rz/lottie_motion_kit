@@ -33,7 +33,11 @@ Future<T?> showMotionSheet<T>({
 }
 
 /// A dialog that pops in on a spring over a blurred backdrop.
-Future<T?> showMotionDialog<T>({required BuildContext context, required WidgetBuilder builder, bool barrierDismissible = true}) {
+Future<T?> showMotionDialog<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+}) {
   final reduce = isMotionReduced(context);
   return showGeneralDialog<T>(
     context: context,
@@ -49,23 +53,25 @@ Future<T?> showMotionDialog<T>({required BuildContext context, required WidgetBu
         reverseCurve: Curves.easeInCubic,
       );
       final fade = CurvedAnimation(parent: animation, curve: const Interval(0, .4), reverseCurve: Curves.easeIn);
-      return Stack(children: [
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: fade,
-              builder: (context, _) => BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 8 * fade.value, sigmaY: 8 * fade.value),
-                child: const SizedBox.expand(),
+      return Stack(
+        children: [
+          Positioned.fill(
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: fade,
+                builder: (context, _) => BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 8 * fade.value, sigmaY: 8 * fade.value),
+                  child: const SizedBox.expand(),
+                ),
               ),
             ),
           ),
-        ),
-        FadeTransition(
-          opacity: fade,
-          child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(spring), child: child),
-        ),
-      ]);
+          FadeTransition(
+            opacity: fade,
+            child: ScaleTransition(scale: Tween(begin: .88, end: 1.0).animate(spring), child: child),
+          ),
+        ],
+      );
     },
   );
 }

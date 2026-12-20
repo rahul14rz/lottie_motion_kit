@@ -22,10 +22,18 @@ enum MotionMoment {
   pop('pop', [(0, HapticFeedback.mediumImpact)]),
   success('success', [(0, HapticFeedback.lightImpact), (110, HapticFeedback.mediumImpact)]),
   warning('warning', [(0, HapticFeedback.mediumImpact), (120, HapticFeedback.mediumImpact)]),
-  error('error', [(0, HapticFeedback.heavyImpact), (90, HapticFeedback.mediumImpact), (180, HapticFeedback.heavyImpact)]),
+  error('error', [
+    (0, HapticFeedback.heavyImpact),
+    (90, HapticFeedback.mediumImpact),
+    (180, HapticFeedback.heavyImpact),
+  ]),
   delete('delete', [(0, HapticFeedback.mediumImpact)]),
   unlock('unlock', [(0, HapticFeedback.lightImpact), (80, HapticFeedback.heavyImpact)]),
-  reward('reward', [(0, HapticFeedback.mediumImpact), (120, HapticFeedback.lightImpact), (220, HapticFeedback.heavyImpact)]),
+  reward('reward', [
+    (0, HapticFeedback.mediumImpact),
+    (120, HapticFeedback.lightImpact),
+    (220, HapticFeedback.heavyImpact),
+  ]),
   recordStart('record_start', [(0, HapticFeedback.heavyImpact)]),
   recordStop('record_stop', [(0, HapticFeedback.mediumImpact)]);
 

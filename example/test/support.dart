@@ -3,10 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lottie_motion_kit/lottie_motion_kit.dart';
 
 Widget app(Widget child, {MotionPalette? palette}) => MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3355FF)).copyWith(primary: const Color(0xFF3355FF))),
-      home: palette == null ? child : MotionTheme(palette: palette, child: child),
-    );
+  debugShowCheckedModeBanner: false,
+  theme: ThemeData(
+    colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3355FF)).copyWith(primary: const Color(0xFF3355FF)),
+  ),
+  home: palette == null ? child : MotionTheme(palette: palette, child: child),
+);
 
 /// Lets asset loading (real async) complete.
 Future<void> load(WidgetTester tester) async {
