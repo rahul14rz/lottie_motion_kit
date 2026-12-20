@@ -20,8 +20,7 @@ abstract final class MotionCelebration {
         ),
       ),
     );
-    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ??
-        Overlay.of(context, rootOverlay: true);
+    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ?? Overlay.of(context, rootOverlay: true);
     overlay.insert(entry);
     try {
       await controller.play('burst');

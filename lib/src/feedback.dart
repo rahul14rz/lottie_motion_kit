@@ -7,12 +7,19 @@ import 'effects.dart';
 import 'assets.dart';
 import 'controller.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 
 /// A determinate ring with a download arrow. Set [progress] from 0 to 1;
 /// at 1 it fills and draws a check, then calls [onComplete].
 class MotionProgress extends StatefulWidget {
-  const MotionProgress({super.key, required this.progress, this.size = 64, this.onComplete, this.semanticLabel = 'Download'});
+  const MotionProgress({
+    super.key,
+    required this.progress,
+    this.size = 64,
+    this.onComplete,
+    this.semanticLabel = 'Download',
+  });
 
   final double progress;
   final double size;
@@ -58,10 +65,10 @@ class _MotionProgressState extends State<MotionProgress> {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: widget.semanticLabel,
-        value: widget.progress >= 1 ? 'Complete' : '${(widget.progress * 100).round()}%',
-        child: MotionLottie(MotionAsset.progress, controller: _controller, size: widget.size),
-      );
+    label: widget.semanticLabel,
+    value: widget.progress >= 1 ? MotionLabels.of(context).complete : '${(widget.progress * 100).round()}%',
+    child: MotionLottie(MotionAsset.progress, controller: _controller, size: widget.size),
+  );
 }
 
 enum MotionToastKind {
@@ -85,8 +92,14 @@ abstract final class MotionToast {
 
   /// With [actionLabel] and [onAction] the toast gets a button (Undo) and
   /// stays a little longer.
-  static void show(BuildContext context, String message,
-      {MotionToastKind kind = MotionToastKind.success, Duration? duration, String? actionLabel, VoidCallback? onAction}) {
+  static void show(
+    BuildContext context,
+    String message, {
+    MotionToastKind kind = MotionToastKind.success,
+    Duration? duration,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
     final action = actionLabel != null && onAction != null ? (actionLabel, onAction) : null;
     _current?.remove();
     late final OverlayEntry entry;
@@ -103,15 +116,20 @@ abstract final class MotionToast {
       ),
     );
     _current = entry;
-    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ??
-        Overlay.of(context, rootOverlay: true);
+    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ?? Overlay.of(context, rootOverlay: true);
     overlay.insert(entry);
     MotionFeedback.fire(context, kind == MotionToastKind.error ? MotionMoment.error : MotionMoment.pop);
   }
 }
 
 class _Toast extends StatefulWidget {
-  const _Toast({required this.message, required this.kind, required this.duration, required this.action, required this.onGone});
+  const _Toast({
+    required this.message,
+    required this.kind,
+    required this.duration,
+    required this.action,
+    required this.onGone,
+  });
 
   final String message;
   final (String, VoidCallback)? action;
@@ -181,36 +199,46 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(kind.asset == null ? 18 : 6, 6, widget.action == null ? 18 : 6, 6),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (kind.asset case final asset?) SizedBox(
-                      width: 40,
-                      height: 40,
-                      child: OverflowBox(
-                        maxWidth: kind == MotionToastKind.copied ? 48 : 60,
-                        maxHeight: kind == MotionToastKind.copied ? 48 : 60,
-                        child: MotionLottie(
-                          asset,
-                          autoplay: kind.marker,
-                          loop: kind.marker == null ? 'loop' : null,
-                          size: kind == MotionToastKind.copied ? 48 : 60,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (kind.asset case final asset?)
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: OverflowBox(
+                            maxWidth: kind == MotionToastKind.copied ? 48 : 60,
+                            maxHeight: kind == MotionToastKind.copied ? 48 : 60,
+                            child: MotionLottie(
+                              asset,
+                              autoplay: kind.marker,
+                              loop: kind.marker == null ? 'loop' : null,
+                              size: kind == MotionToastKind.copied ? 48 : 60,
+                            ),
+                          ),
+                        ),
+                      if (kind.asset != null) const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          widget.message,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: scheme.onInverseSurface, fontWeight: FontWeight.w600),
                         ),
                       ),
-                    ),
-                    if (kind.asset != null) const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(widget.message,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface, fontWeight: FontWeight.w600)),
-                    ),
-                    if (widget.action case (final label, final onAction))
-                      TextButton(
-                        onPressed: () {
-                          MotionFeedback.fire(context, MotionMoment.tap);
-                          onAction();
-                          _leave();
-                        },
-                        child: Text(label, style: TextStyle(color: scheme.inversePrimary, fontWeight: FontWeight.w700)),
-                      ),
-                  ]),
+                      if (widget.action case (final label, final onAction))
+                        TextButton(
+                          onPressed: () {
+                            MotionFeedback.fire(context, MotionMoment.tap);
+                            onAction();
+                            _leave();
+                          },
+                          child: Text(
+                            label,
+                            style: TextStyle(color: scheme.inversePrimary, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

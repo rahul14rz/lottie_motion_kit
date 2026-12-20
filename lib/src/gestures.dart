@@ -50,7 +50,13 @@ class _MotionSwipeToDeleteState extends State<MotionSwipeToDelete> {
       onDismissed: (_) {
         MotionFeedback.fire(context, MotionMoment.delete);
         if (widget.onUndo case final undo?) {
-          MotionToast.show(context, widget.deletedLabel, kind: MotionToastKind.plain, actionLabel: widget.undoLabel, onAction: undo);
+          MotionToast.show(
+            context,
+            widget.deletedLabel,
+            kind: MotionToastKind.plain,
+            actionLabel: widget.undoLabel,
+            onAction: undo,
+          );
         }
         widget.onDelete();
       },
@@ -59,9 +65,9 @@ class _MotionSwipeToDeleteState extends State<MotionSwipeToDelete> {
         child: ColoredBox(
           color: Color.lerp(scheme.errorContainer, scheme.error, grow)!,
           child: Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Padding(
-              padding: const EdgeInsets.only(right: 28),
+              padding: const EdgeInsetsDirectional.only(end: 28),
               child: AnimatedScale(
                 scale: _armed ? 1.25 : .6 + .4 * grow,
                 duration: const Duration(milliseconds: 420),
@@ -69,7 +75,11 @@ class _MotionSwipeToDeleteState extends State<MotionSwipeToDelete> {
                 child: AnimatedRotation(
                   turns: _armed ? -.04 : 0,
                   duration: const Duration(milliseconds: 300),
-                  child: Icon(Icons.delete_outline_rounded, color: grow > .5 ? scheme.onError : scheme.onErrorContainer, size: 26),
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    color: grow > .5 ? scheme.onError : scheme.onErrorContainer,
+                    size: 26,
+                  ),
                 ),
               ),
             ),
@@ -105,28 +115,34 @@ class MotionReorderableList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ReorderableListView.builder(
-        padding: padding,
-        itemCount: itemCount,
-        itemBuilder: itemBuilder,
-        onReorderStart: (_) => MotionFeedback.fire(context, MotionMoment.select),
-        onReorderEnd: (_) => MotionFeedback.fire(context, MotionMoment.tick),
-        onReorderItem: onReorder,
-        proxyDecorator: (child, index, animation) => AnimatedBuilder(
-          animation: animation,
-          builder: (context, child) {
-            final t = Curves.easeOutCubic.transform(animation.value);
-            return Transform.scale(
-              scale: 1 + .035 * t,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(radius),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .18 * t), blurRadius: 24 * t, offset: Offset(0, 10 * t))],
+    padding: padding,
+    itemCount: itemCount,
+    itemBuilder: itemBuilder,
+    onReorderStart: (_) => MotionFeedback.fire(context, MotionMoment.select),
+    onReorderEnd: (_) => MotionFeedback.fire(context, MotionMoment.tick),
+    onReorderItem: onReorder,
+    proxyDecorator: (child, index, animation) => AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(animation.value);
+        return Transform.scale(
+          scale: 1 + .035 * t,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .18 * t),
+                  blurRadius: 24 * t,
+                  offset: Offset(0, 10 * t),
                 ),
-                child: Material(type: MaterialType.transparency, child: child),
-              ),
-            );
-          },
-          child: child,
-        ),
-      );
+              ],
+            ),
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+        );
+      },
+      child: child,
+    ),
+  );
 }

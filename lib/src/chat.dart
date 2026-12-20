@@ -8,6 +8,7 @@ import 'controller.dart';
 import 'effects.dart';
 import 'geometry.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -84,7 +85,13 @@ class _MotionMessageBubbleState extends State<MotionMessageBubble> with SingleTi
     final rect = rectInNavigator(_bubbleKey.currentContext!, navigator);
     MotionFeedback.fire(context, MotionMoment.pop);
     final picked = await navigator.push(
-      _ReactionRoute(anchor: rect, isMe: widget.isMe, reactions: widget.reactions, current: widget.reaction),
+      _ReactionRoute(
+        barrierLabel: MotionLabels.of(context).dismissReactions,
+        anchor: rect,
+        isMe: widget.isMe,
+        reactions: widget.reactions,
+        current: widget.reaction,
+      ),
     );
     if (picked == null || !mounted) return;
     MotionFeedback.fire(context, MotionMoment.select);
@@ -106,17 +113,28 @@ class _MotionMessageBubbleState extends State<MotionMessageBubble> with SingleTi
       ),
       child: DefaultTextStyle.merge(
         style: TextStyle(color: fg, fontSize: 15.5, height: 1.3),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-          Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: widget.child),
-          if (widget.time != null || widget.receipt != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (widget.time case final time?) Text(time, style: TextStyle(fontSize: 11.5, color: fg.withValues(alpha: .7))),
-                if (widget.receipt case final receipt?) ...[const SizedBox(width: 4), _Receipt(receipt: receipt, color: fg)],
-              ]),
-            ),
-        ]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: widget.child),
+            if (widget.time != null || widget.receipt != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.time case final time?)
+                      Text(time, style: TextStyle(fontSize: 11.5, color: fg.withValues(alpha: .7))),
+                    if (widget.receipt case final receipt?) ...[
+                      const SizedBox(width: 4),
+                      _Receipt(receipt: receipt, color: fg),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
     final reaction = AnimatedSwitcher(
@@ -159,10 +177,13 @@ class _MotionMessageBubbleState extends State<MotionMessageBubble> with SingleTi
             ),
             child: Padding(
               padding: EdgeInsets.only(bottom: widget.reaction == null ? 0 : 14),
-              child: Stack(clipBehavior: Clip.none, children: [
-                GestureDetector(onLongPress: widget.onReact == null ? null : _pickReaction, child: bubble),
-                Positioned(bottom: -16, left: me ? 8 : null, right: me ? null : 8, child: reaction),
-              ]),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  GestureDetector(onLongPress: widget.onReact == null ? null : _pickReaction, child: bubble),
+                  Positioned(bottom: -16, left: me ? 8 : null, right: me ? null : 8, child: reaction),
+                ],
+              ),
             ),
           ),
         ),
@@ -205,7 +226,12 @@ class _ReceiptState extends State<_Receipt> {
     final marker = widget.receipt.marker;
     final palette = MotionPalette.of(context).copyWith(ink: widget.color, accent: const Color(0xFF7DD8FF));
     return Semantics(
-      label: widget.receipt.name,
+      label: switch (widget.receipt) {
+        MotionReceipt.sending => MotionLabels.of(context).sending,
+        MotionReceipt.sent => MotionLabels.of(context).sent,
+        MotionReceipt.delivered => MotionLabels.of(context).delivered,
+        MotionReceipt.read => MotionLabels.of(context).read,
+      },
       child: SizedBox(
         width: 21,
         height: 14,
@@ -214,7 +240,14 @@ class _ReceiptState extends State<_Receipt> {
             : OverflowBox(
                 maxWidth: 30,
                 maxHeight: 20,
-                child: MotionLottie(MotionAsset.receipt, controller: _controller, size: 20, palette: palette, initialMarker: marker, initialAtEnd: true),
+                child: MotionLottie(
+                  MotionAsset.receipt,
+                  controller: _controller,
+                  size: 20,
+                  palette: palette,
+                  initialMarker: marker,
+                  initialAtEnd: true,
+                ),
               ),
       ),
     );
@@ -222,7 +255,13 @@ class _ReceiptState extends State<_Receipt> {
 }
 
 class _ReactionRoute extends PopupRoute<String> {
-  _ReactionRoute({required this.anchor, required this.isMe, required this.reactions, required this.current});
+  _ReactionRoute({
+    required this.barrierLabel,
+    required this.anchor,
+    required this.isMe,
+    required this.reactions,
+    required this.current,
+  });
 
   final Rect anchor;
   final bool isMe;
@@ -236,7 +275,7 @@ class _ReactionRoute extends PopupRoute<String> {
   bool get barrierDismissible => true;
 
   @override
-  String? get barrierLabel => 'Dismiss reactions';
+  final String barrierLabel;
 
   @override
   Duration get transitionDuration => const Duration(milliseconds: 520);
@@ -249,47 +288,60 @@ class _ReactionRoute extends PopupRoute<String> {
     final size = MediaQuery.sizeOf(context);
     const item = 46.0;
     final width = reactions.length * item + 12;
-    final left = (isMe ? anchor.right - width : anchor.left).clamp(12.0, math.max(12.0, size.width - 12 - width)).toDouble();
+    final left = (isMe ? anchor.right - width : anchor.left)
+        .clamp(12.0, math.max(12.0, size.width - 12 - width))
+        .toDouble();
     final top = math.max(MediaQuery.paddingOf(context).top + 8, anchor.top - item - 18);
     final scheme = Theme.of(context).colorScheme;
     final panel = CurvedAnimation(parent: animation, curve: MotionSpringCurve.snappy, reverseCurve: Curves.easeIn);
-    return Stack(children: [
-      Positioned(
-        left: left,
-        top: top,
-        child: ScaleTransition(
-          scale: panel,
-          alignment: isMe ? Alignment.bottomRight : Alignment.bottomLeft,
-          child: Material(
-            color: scheme.surfaceContainerHigh,
-            elevation: 10,
-            shadowColor: Colors.black45,
-            borderRadius: BorderRadius.circular(item),
-            child: Padding(
-              padding: const EdgeInsets.all(6),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                for (final (i, emoji) in reactions.indexed)
-                  _ReactionChip(
-                    emoji: emoji,
-                    selected: emoji == current,
-                    size: item,
-                    animation: CurvedAnimation(
-                      parent: animation,
-                      curve: Interval(.06 * i, math.min(1, .5 + .06 * i), curve: MotionSpringCurve.bouncy),
-                    ),
-                    onTap: () => Navigator.of(context).pop(emoji),
-                  ),
-              ]),
+    return Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          child: ScaleTransition(
+            scale: panel,
+            alignment: isMe ? Alignment.bottomRight : Alignment.bottomLeft,
+            child: Material(
+              color: scheme.surfaceContainerHigh,
+              elevation: 10,
+              shadowColor: Colors.black45,
+              borderRadius: BorderRadius.circular(item),
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (i, emoji) in reactions.indexed)
+                      _ReactionChip(
+                        emoji: emoji,
+                        selected: emoji == current,
+                        size: item,
+                        animation: CurvedAnimation(
+                          parent: animation,
+                          curve: Interval(.06 * i, math.min(1, .5 + .06 * i), curve: MotionSpringCurve.bouncy),
+                        ),
+                        onTap: () => Navigator.of(context).pop(emoji),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }
 
 class _ReactionChip extends StatelessWidget {
-  const _ReactionChip({required this.emoji, required this.selected, required this.size, required this.animation, required this.onTap});
+  const _ReactionChip({
+    required this.emoji,
+    required this.selected,
+    required this.size,
+    required this.animation,
+    required this.onTap,
+  });
 
   final String emoji;
   final bool selected;
@@ -299,29 +351,29 @@ class _ReactionChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        selected: selected,
-        label: emoji,
-        child: MotionPressable(
-          scale: 1.3,
-          moment: null,
-          onTap: onTap,
-          child: ScaleTransition(
-            scale: animation,
-            child: Container(
-              width: size - 6,
-              height: size - 6,
-              margin: const EdgeInsets.symmetric(horizontal: 1.5),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? Theme.of(context).colorScheme.primaryContainer : null,
-              ),
-              child: Text(emoji, style: const TextStyle(fontSize: 24)),
-            ),
+    button: true,
+    selected: selected,
+    label: emoji,
+    child: MotionPressable(
+      scale: 1.3,
+      moment: null,
+      onTap: onTap,
+      child: ScaleTransition(
+        scale: animation,
+        child: Container(
+          width: size - 6,
+          height: size - 6,
+          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: selected ? Theme.of(context).colorScheme.primaryContainer : null,
           ),
+          child: Text(emoji, style: const TextStyle(fontSize: 24)),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Bouncing dots in a bubble, shown while the other person types.
@@ -340,12 +392,16 @@ class MotionTypingIndicator extends StatelessWidget {
         reverseDuration: const Duration(milliseconds: 180),
         transitionBuilder: (child, a) => FadeTransition(
           opacity: a,
-          child: ScaleTransition(scale: CurvedAnimation(parent: a, curve: MotionSpringCurve.snappy), alignment: Alignment.bottomLeft, child: child),
+          child: ScaleTransition(
+            scale: CurvedAnimation(parent: a, curve: MotionSpringCurve.snappy),
+            alignment: Alignment.bottomLeft,
+            child: child,
+          ),
         ),
         child: visible
             ? Semantics(
                 key: const ValueKey('typing'),
-                label: 'Typing',
+                label: MotionLabels.of(context).typing,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(

@@ -4,6 +4,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -79,24 +80,33 @@ class _MotionBiometricState extends State<MotionBiometric> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _start,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          MotionLottie(MotionAsset.fingerprint, controller: _controller, size: widget.size, initialMarker: 'fail', initialAtEnd: true),
-          const SizedBox(height: 8),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
-            child: ExcludeSemantics(
-              key: ValueKey(label),
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: _state == _BioState.fail ? scheme.error : scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MotionLottie(
+              MotionAsset.fingerprint,
+              controller: _controller,
+              size: widget.size,
+              initialMarker: 'fail',
+              initialAtEnd: true,
+            ),
+            const SizedBox(height: 8),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              child: ExcludeSemantics(
+                key: ValueKey(label),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: _state == _BioState.fail ? scheme.error : scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -163,71 +173,99 @@ class _MotionPinPadState extends State<MotionPinPad> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final palette = MotionPalette.of(context);
-    final dotColor = switch (_state) { _PinState.wrong => scheme.error, _PinState.right => palette.positive, _ => scheme.primary };
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Semantics(
-        liveRegion: true,
-        label: _state == _PinState.wrong ? 'Wrong PIN' : '${_pin.length} of ${widget.length} digits entered',
-        child: MotionShake(
-          trigger: _wrong == 0 ? null : _wrong,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < widget.length; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 9),
-                child: TweenAnimationBuilder<double>(
-                  key: ValueKey('${i < _pin.length}'),
-                  tween: Tween(begin: i < _pin.length ? .4 : 1, end: 1),
-                  duration: const Duration(milliseconds: 420),
-                  curve: MotionSpringCurve.bouncy,
-                  builder: (context, s, child) => Transform.scale(scale: s, child: child),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 16,
-                    height: 16,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i < _pin.length ? dotColor : Colors.transparent,
-                      border: Border.all(color: i < _pin.length ? dotColor : scheme.outline, width: 2),
-                    ),
-                  ),
-                ),
-              ),
-          ]),
-        ),
-      ),
-      const SizedBox(height: 28),
-      for (final row in const [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['', '0', '<']])
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (final k in row)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: k.isEmpty
-                    ? const SizedBox.square(dimension: 72)
-                    : Semantics(
-                        button: true,
-                        label: k == '<' ? 'Delete' : k,
-                        child: MotionPressable(
-                          scale: .88,
-                          onTap: () => _key(k),
-                          child: Container(
-                            width: 72,
-                            height: 72,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: k == '<' ? Colors.transparent : scheme.surfaceContainerHigh,
-                            ),
-                            child: k == '<'
-                                ? const Icon(Icons.backspace_outlined)
-                                : Text(k, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w600)),
-                          ),
+    final dotColor = switch (_state) {
+      _PinState.wrong => scheme.error,
+      _PinState.right => palette.positive,
+      _ => scheme.primary,
+    };
+    // Keypads and digit entry keep the same order in right-to-left languages.
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      children: [
+        Semantics(
+          liveRegion: true,
+          label: _state == _PinState.wrong
+              ? MotionLabels.of(context).wrongPin
+              : MotionLabels.of(context).pinProgress(_pin.length, widget.length),
+          child: MotionShake(
+            trigger: _wrong == 0 ? null : _wrong,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              children: [
+                for (var i = 0; i < widget.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    child: TweenAnimationBuilder<double>(
+                      key: ValueKey('${i < _pin.length}'),
+                      tween: Tween(begin: i < _pin.length ? .4 : 1, end: 1),
+                      duration: const Duration(milliseconds: 420),
+                      curve: MotionSpringCurve.bouncy,
+                      builder: (context, s, child) => Transform.scale(scale: s, child: child),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i < _pin.length ? dotColor : Colors.transparent,
+                          border: Border.all(color: i < _pin.length ? dotColor : scheme.outline, width: 2),
                         ),
                       ),
-              ),
-          ]),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
-    ]);
+        const SizedBox(height: 28),
+        for (final row in const [
+          ['1', '2', '3'],
+          ['4', '5', '6'],
+          ['7', '8', '9'],
+          ['', '0', '<'],
+        ])
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              children: [
+                for (final k in row)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: k.isEmpty
+                        ? const SizedBox.square(dimension: 72)
+                        : Semantics(
+                            button: true,
+                            label: k == '<' ? MotionLabels.of(context).delete : k,
+                            child: MotionPressable(
+                              scale: .88,
+                              onTap: () => _key(k),
+                              child: Container(
+                                width: 72,
+                                height: 72,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: k == '<' ? Colors.transparent : scheme.surfaceContainerHigh,
+                                ),
+                                child: k == '<'
+                                    ? const Icon(Icons.backspace_outlined)
+                                    : Text(
+                                        k,
+                                        style: Theme.of(context).textTheme.headlineSmall
+                                            ?.copyWith(fontWeight: FontWeight.w600),
+                                      ),
+                              ),
+                            ),
+                          ),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }

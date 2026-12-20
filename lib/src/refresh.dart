@@ -7,6 +7,7 @@ import 'assets.dart';
 import 'controller.dart';
 import 'effects.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'motion_lottie.dart';
 import 'palette.dart';
 
@@ -111,10 +112,13 @@ class _MotionRefreshState extends State<MotionRefresh> with SingleTickerProvider
     unawaited(_reveal.animateTo(1, duration: const Duration(milliseconds: 320), curve: Curves.easeOutBack));
     var succeeded = false;
     var finished = false;
-    final work = widget.onRefresh().then((_) => succeeded = true).catchError((Object error, StackTrace stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
-      return false;
-    }).whenComplete(() => finished = true);
+    final work = Future.sync(widget.onRefresh)
+        .then((_) => succeeded = true)
+        .catchError((Object error, StackTrace stack) {
+          FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'lottie_motion_kit'));
+          return false;
+        })
+        .whenComplete(() => finished = true);
 
     await _indicator.play('release', instant: instant);
     if (!finished && !instant) unawaited(_indicator.loop('refreshing'));
@@ -126,9 +130,7 @@ class _MotionRefreshState extends State<MotionRefresh> with SingleTickerProvider
     await Future<void>.delayed(Duration(milliseconds: succeeded ? 280 : 700));
     if (!mounted) return;
     try {
-      await _reveal
-          .animateTo(0, duration: const Duration(milliseconds: 240), curve: Curves.easeInCubic)
-          .orCancel;
+      await _reveal.animateTo(0, duration: const Duration(milliseconds: 240), curve: Curves.easeInCubic).orCancel;
     } on TickerCanceled {
       return;
     }
@@ -165,7 +167,7 @@ class _MotionRefreshState extends State<MotionRefresh> with SingleTickerProvider
           child: Center(
             child: Semantics(
               liveRegion: true,
-              label: _phase == _Phase.refreshing ? 'Refreshing' : null,
+              label: _phase == _Phase.refreshing ? MotionLabels.of(context).refreshing : null,
               child: Container(
                 width: size,
                 height: size,

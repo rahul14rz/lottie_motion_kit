@@ -1,4 +1,5 @@
 import 'dart:ui' show CheckedState;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,9 +28,12 @@ void main() {
   group('forms', () {
     testWidgets('checkbox toggles from its label and reports checked', (tester) async {
       var value = false;
-      await pumpStateful(tester, (context, set) => Center(
-            child: MotionCheckbox(value: value, label: const Text('Remember me'), onChanged: (v) => set(() => value = v)),
-          ));
+      await pumpStateful(
+        tester,
+        (context, set) => Center(
+          child: MotionCheckbox(value: value, label: const Text('Remember me'), onChanged: (v) => set(() => value = v)),
+        ),
+      );
       await tester.tap(find.text('Remember me'));
       await settle(tester, const Duration(milliseconds: 600));
       expect(value, isTrue);
@@ -62,7 +66,12 @@ void main() {
 
     testWidgets('search bar opens into a field and closes', (tester) async {
       final opened = <bool>[];
-      await pumpStateful(tester, (_, _) => Center(child: SizedBox(width: 320, child: MotionSearchBar(onOpenChanged: opened.add))));
+      await pumpStateful(
+        tester,
+        (_, _) => Center(
+          child: SizedBox(width: 320, child: MotionSearchBar(onOpenChanged: opened.add)),
+        ),
+      );
       await tester.tap(find.byTooltip('Search'));
       await settle(tester, const Duration(milliseconds: 600));
       expect(opened, [true]);
@@ -75,7 +84,10 @@ void main() {
   group('gestures, menus, sheets', () {
     testWidgets('swipe to delete removes the row, undo brings it back', (tester) async {
       var items = ['Alpha', 'Beta'];
-      await pumpStateful(tester, (context, set) => Column(children: [
+      await pumpStateful(
+        tester,
+        (context, set) => Column(
+          children: [
             for (final item in items)
               MotionSwipeToDelete(
                 key: ValueKey(item),
@@ -83,7 +95,9 @@ void main() {
                 onUndo: () => set(() => items = [...items, item]),
                 child: ListTile(title: Text(item)),
               ),
-          ]));
+          ],
+        ),
+      );
       await tester.drag(find.text('Alpha'), const Offset(-600, 0));
       await settle(tester, const Duration(seconds: 1));
       expect(items, ['Beta']);
@@ -96,15 +110,18 @@ void main() {
 
     testWidgets('long-press opens the context menu and runs an action', (tester) async {
       var picked = '';
-      await pumpStateful(tester, (_, _) => Center(
-            child: MotionContextMenu(
-              actions: [
-                MotionMenuAction(label: 'Share', onSelected: () => picked = 'share'),
-                MotionMenuAction(label: 'Delete', destructive: true, onSelected: () => picked = 'delete'),
-              ],
-              child: const SizedBox(width: 160, height: 100, child: Text('Card')),
-            ),
-          ));
+      await pumpStateful(
+        tester,
+        (_, _) => Center(
+          child: MotionContextMenu(
+            actions: [
+              MotionMenuAction(label: 'Share', onSelected: () => picked = 'share'),
+              MotionMenuAction(label: 'Delete', destructive: true, onSelected: () => picked = 'delete'),
+            ],
+            child: const SizedBox(width: 160, height: 100, child: Text('Card')),
+          ),
+        ),
+      );
       await tester.longPress(find.text('Card'));
       await settle(tester, const Duration(milliseconds: 700));
       expect(find.text('Delete'), findsOneWidget);
@@ -115,16 +132,26 @@ void main() {
     });
 
     testWidgets('sheet and dialog open and close', (tester) async {
-      await pumpStateful(tester, (context, set) => Column(children: [
-            TextButton(onPressed: () => showMotionSheet<void>(context: context, builder: (_) => const Text('In sheet')), child: const Text('sheet')),
+      await pumpStateful(
+        tester,
+        (context, set) => Column(
+          children: [
+            TextButton(
+              onPressed: () => showMotionSheet<void>(context: context, builder: (_) => const Text('In sheet')),
+              child: const Text('sheet'),
+            ),
             TextButton(
               onPressed: () => showMotionDialog<void>(
                 context: context,
-                builder: (context) => AlertDialog(content: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close dialog'))),
+                builder: (context) => AlertDialog(
+                  content: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close dialog')),
+                ),
               ),
               child: const Text('dialog'),
             ),
-          ]));
+          ],
+        ),
+      );
       await tester.tap(find.text('sheet'));
       await settle(tester, const Duration(seconds: 1));
       expect(find.text('In sheet'), findsOneWidget);
@@ -143,17 +170,20 @@ void main() {
   group('lists', () {
     testWidgets('staggered list loads more at the end, then says so', (tester) async {
       var count = 10, loads = 0;
-      await pumpStateful(tester, (context, set) => MotionStaggeredList(
-            itemCount: count,
-            itemBuilder: (_, i) => SizedBox(height: 80, child: Text('Item $i')),
-            footer: MotionLoadMore(
-              hasMore: count < 20,
-              onLoad: () async {
-                loads++;
-                set(() => count += 10);
-              },
-            ),
-          ));
+      await pumpStateful(
+        tester,
+        (context, set) => MotionStaggeredList(
+          itemCount: count,
+          itemBuilder: (_, i) => SizedBox(height: 80, child: Text('Item $i')),
+          footer: MotionLoadMore(
+            hasMore: count < 20,
+            onLoad: () async {
+              loads++;
+              set(() => count += 10);
+            },
+          ),
+        ),
+      );
       await settle(tester, const Duration(seconds: 1));
       expect(find.text('Item 0'), findsOneWidget);
       await tester.fling(find.byType(Scrollable), const Offset(0, -3000), 4000);
@@ -169,15 +199,18 @@ void main() {
   group('chat', () {
     testWidgets('long-press a bubble to react; receipts are announced', (tester) async {
       String? reaction;
-      await pumpStateful(tester, (context, set) => Center(
-            child: MotionMessageBubble(
-              isMe: true,
-              receipt: MotionReceipt.read,
-              reaction: reaction,
-              onReact: (r) => set(() => reaction = r),
-              child: const Text('Hello'),
-            ),
-          ));
+      await pumpStateful(
+        tester,
+        (context, set) => Center(
+          child: MotionMessageBubble(
+            isMe: true,
+            receipt: MotionReceipt.read,
+            reaction: reaction,
+            onReact: (r) => set(() => reaction = r),
+            child: const Text('Hello'),
+          ),
+        ),
+      );
       expect(find.bySemanticsLabel(RegExp(r'\bread\b')), findsOneWidget);
       await tester.longPress(find.text('Hello'));
       await settle(tester, const Duration(milliseconds: 800));
@@ -191,11 +224,16 @@ void main() {
   group('numbers', () {
     testWidgets('counter, rating and stepper expose their values', (tester) async {
       var rating = 2;
-      await pumpStateful(tester, (context, set) => Column(children: [
+      await pumpStateful(
+        tester,
+        (context, set) => Column(
+          children: [
             const MotionCounter(value: 12480.5, prefix: r'$', fractionDigits: 2),
             MotionRating(value: rating, onChanged: (v) => set(() => rating = v)),
             const MotionStepper(steps: ['Cart', 'Pay', 'Done'], current: 1),
-          ]));
+          ],
+        ),
+      );
       expect(find.bySemanticsLabel(r'$12,480.50'), findsOneWidget);
       expect(tester.getSemantics(find.bySemanticsLabel('Rating')).value, '2 of 5');
       await tester.tapAt(tester.getTopRight(find.byType(MotionRating)) + const Offset(-4, 10));
@@ -206,7 +244,12 @@ void main() {
 
     testWidgets('countdown reaches zero and calls back once', (tester) async {
       var done = 0;
-      await pumpStateful(tester, (_, _) => Center(child: MotionCountdown(duration: const Duration(seconds: 3), onDone: () => done++)));
+      await pumpStateful(
+        tester,
+        (_, _) => Center(
+          child: MotionCountdown(duration: const Duration(seconds: 3), onDone: () => done++),
+        ),
+      );
       await settle(tester, const Duration(seconds: 4));
       expect(done, 1);
     });
@@ -215,7 +258,12 @@ void main() {
   group('shopping', () {
     testWidgets('quantity stops at its limits', (tester) async {
       var qty = 1;
-      await pumpStateful(tester, (context, set) => Center(child: MotionQuantity(value: qty, max: 3, onChanged: (v) => set(() => qty = v))));
+      await pumpStateful(
+        tester,
+        (context, set) => Center(
+          child: MotionQuantity(value: qty, max: 3, onChanged: (v) => set(() => qty = v)),
+        ),
+      );
       for (var i = 0; i < 5; i++) {
         await tester.tap(find.bySemanticsLabel('Increase'));
         await tester.pump(const Duration(milliseconds: 200));
@@ -227,12 +275,15 @@ void main() {
     for (final ok in [true, false]) {
       testWidgets('payment ${ok ? 'succeeds' : 'is declined'}', (tester) async {
         bool? result;
-        await pumpStateful(tester, (_, _) => Center(
-              child: MotionPayment(
-                pay: () => Future<bool>.delayed(const Duration(seconds: 1), () => ok),
-                onDone: (v) => result = v,
-              ),
-            ));
+        await pumpStateful(
+          tester,
+          (_, _) => Center(
+            child: MotionPayment(
+              pay: () => Future<bool>.delayed(const Duration(seconds: 1), () => ok),
+              onDone: (v) => result = v,
+            ),
+          ),
+        );
         expect(find.text('Processing payment…'), findsOneWidget);
         await settle(tester, const Duration(seconds: 5));
         expect(result, ok);
@@ -244,9 +295,12 @@ void main() {
   group('security', () {
     testWidgets('PIN pad rejects a wrong PIN and accepts the right one', (tester) async {
       var unlocked = 0;
-      await pumpStateful(tester, (_, _) => Center(
-            child: MotionPinPad(onCompleted: (pin) async => pin == '1234', onSuccess: () => unlocked++),
-          ));
+      await pumpStateful(
+        tester,
+        (_, _) => Center(
+          child: MotionPinPad(onCompleted: (pin) async => pin == '1234', onSuccess: () => unlocked++),
+        ),
+      );
       Future<void> type(String pin) async {
         for (final d in pin.split('')) {
           await tester.tap(find.text(d));
@@ -266,9 +320,15 @@ void main() {
 
     testWidgets('biometric scans, then reports the result', (tester) async {
       final results = <bool>[];
-      await pumpStateful(tester, (_, _) => Center(
-            child: MotionBiometric(authenticate: () => Future<bool>.delayed(const Duration(milliseconds: 800), () => true), onResult: results.add),
-          ));
+      await pumpStateful(
+        tester,
+        (_, _) => Center(
+          child: MotionBiometric(
+            authenticate: () => Future<bool>.delayed(const Duration(milliseconds: 800), () => true),
+            onResult: results.add,
+          ),
+        ),
+      );
       await tester.tap(find.bySemanticsLabel('Touch to unlock'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.bySemanticsLabel('Scanning…'), findsOneWidget);
@@ -292,17 +352,25 @@ void main() {
     testWidgets('theme switch reveals the new theme from the button', (tester) async {
       var dark = false;
       late StateSetter set;
-      await tester.pumpWidget(StatefulBuilder(builder: (context, setState) {
-        set = setState;
-        return MaterialApp(
-          themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-          darkTheme: ThemeData.dark(),
-          builder: (context, child) => MotionThemeReveal(child: child!),
-          home: Scaffold(
-            body: Center(child: Builder(builder: (context) => MotionThemeSwitch(isDark: dark, onChanged: (v) => set(() => dark = v)))),
-          ),
-        );
-      }));
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return MaterialApp(
+              themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+              darkTheme: ThemeData.dark(),
+              builder: (context, child) => MotionThemeReveal(child: child!),
+              home: Scaffold(
+                body: Center(
+                  child: Builder(
+                    builder: (context) => MotionThemeSwitch(isDark: dark, onChanged: (v) => set(() => dark = v)),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
       await load(tester);
       await tester.runAsync(() async {
         await tester.tap(find.byType(MotionThemeSwitch));
@@ -314,10 +382,13 @@ void main() {
     });
 
     testWidgets('reward dialog celebrates and closes', (tester) async {
-      await pumpStateful(tester, (context, set) => TextButton(
-            onPressed: () => MotionReward.show(context, kind: MotionRewardKind.badge, title: 'Early bird'),
-            child: const Text('reward'),
-          ));
+      await pumpStateful(
+        tester,
+        (context, set) => TextButton(
+          onPressed: () => MotionReward.show(context, kind: MotionRewardKind.badge, title: 'Early bird'),
+          child: const Text('reward'),
+        ),
+      );
       await tester.tap(find.text('reward'));
       await load(tester);
       await settle(tester, const Duration(seconds: 1));
@@ -337,10 +408,19 @@ void main() {
         return null;
       });
       final sounds = <MotionMoment>[];
-      await tester.pumpWidget(app(MotionTheme(
-        onSound: sounds.add,
-        child: Builder(builder: (context) => TextButton(onPressed: () => MotionFeedback.fire(context, MotionMoment.success), child: const Text('go'))),
-      )));
+      await tester.pumpWidget(
+        app(
+          MotionTheme(
+            onSound: sounds.add,
+            child: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => MotionFeedback.fire(context, MotionMoment.success),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.tap(find.text('go'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(sounds, [MotionMoment.success]);

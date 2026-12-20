@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effects.dart';
 import 'assets.dart';
 import 'haptics.dart';
+import 'labels.dart';
 import 'palette.dart';
 import 'widgets.dart';
 
@@ -27,12 +28,7 @@ class MotionTab {
 /// Bottom navigation whose icons fill and bounce when selected, with a
 /// pill that glides between tabs.
 class MotionTabBar extends StatelessWidget {
-  const MotionTabBar({
-    super.key,
-    required this.tabs,
-    required this.currentIndex,
-    required this.onTap,
-  });
+  const MotionTabBar({super.key, required this.tabs, required this.currentIndex, required this.onTap});
 
   final List<MotionTab> tabs;
   final int currentIndex;
@@ -55,59 +51,66 @@ class MotionTabBar extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 68,
-          child: Stack(children: [
-            AnimatedAlign(
-              alignment: Alignment(n == 1 ? 0 : -1 + 2 * currentIndex / (n - 1), -.55),
-              duration: reduce ? Duration.zero : const Duration(milliseconds: 480),
-              curve: motionLand,
-              child: FractionallySizedBox(
-                widthFactor: 1 / n,
-                child: Center(
-                  child: Container(
-                    width: 60,
-                    height: 34,
-                    decoration: BoxDecoration(color: palette.soft, borderRadius: BorderRadius.circular(17)),
-                  ),
-                ),
-              ),
-            ),
-            Row(children: [
-              for (final (i, tab) in tabs.indexed)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: i == currentIndex,
-                    label: tab.label,
-                    excludeSemantics: true,
-                    onTap: () => _select(context, i),
-                    child: InkResponse(
-                      onTap: () => _select(context, i),
-                      radius: 36,
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        SizedBox(
-                          width: 34,
-                          height: 34,
-                          child: OverflowBox(
-                            maxWidth: 58,
-                            maxHeight: 58,
-                            child: MotionStateIcon(asset: tab.asset, value: i == currentIndex, size: 58),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 220),
-                          style: theme.textTheme.labelSmall!.copyWith(
-                            color: i == currentIndex ? palette.accent : theme.colorScheme.onSurfaceVariant,
-                            fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
-                          ),
-                          child: Text(tab.label),
-                        ),
-                      ]),
+          child: Stack(
+            children: [
+              AnimatedAlign(
+                alignment: AlignmentDirectional(n == 1 ? 0 : -1 + 2 * currentIndex / (n - 1), -.55),
+                duration: reduce ? Duration.zero : const Duration(milliseconds: 480),
+                curve: motionLand,
+                child: FractionallySizedBox(
+                  widthFactor: 1 / n,
+                  child: Center(
+                    child: Container(
+                      width: 60,
+                      height: 34,
+                      decoration: BoxDecoration(color: palette.soft, borderRadius: BorderRadius.circular(17)),
                     ),
                   ),
                 ),
-            ]),
-          ]),
+              ),
+              Row(
+                children: [
+                  for (final (i, tab) in tabs.indexed)
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: i == currentIndex,
+                        label: tab.label,
+                        excludeSemantics: true,
+                        onTap: () => _select(context, i),
+                        child: InkResponse(
+                          onTap: () => _select(context, i),
+                          radius: 36,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 34,
+                                height: 34,
+                                child: OverflowBox(
+                                  maxWidth: 58,
+                                  maxHeight: 58,
+                                  child: MotionStateIcon(asset: tab.asset, value: i == currentIndex, size: 58),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              AnimatedDefaultTextStyle(
+                                duration: const Duration(milliseconds: 220),
+                                style: theme.textTheme.labelSmall!.copyWith(
+                                  color: i == currentIndex ? palette.accent : theme.colorScheme.onSurfaceVariant,
+                                  fontWeight: i == currentIndex ? FontWeight.w700 : FontWeight.w500,
+                                ),
+                                child: Text(tab.label),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -168,14 +171,17 @@ class _MotionFabMenuState extends State<MotionFabMenu> with SingleTickerProvider
   }
 
   Widget _fab({required bool inOverlay}) => FloatingActionButton(
-        heroTag: null,
-        tooltip: inOverlay ? 'Close' : widget.tooltip,
-        onPressed: _toggle,
-        child: RotationTransition(
-          turns: Tween(begin: 0.0, end: .125).animate(CurvedAnimation(parent: _c, curve: motionLand, reverseCurve: Curves.easeInCubic)),
-          child: Icon(widget.icon),
-        ),
-      );
+    heroTag: null,
+    tooltip: inOverlay ? MotionLabels.of(context).close : widget.tooltip,
+    onPressed: _toggle,
+    child: RotationTransition(
+      turns: Tween(
+        begin: 0.0,
+        end: .125,
+      ).animate(CurvedAnimation(parent: _c, curve: motionLand, reverseCurve: Curves.easeInCubic)),
+      child: Icon(widget.icon),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -183,42 +189,52 @@ class _MotionFabMenuState extends State<MotionFabMenu> with SingleTickerProvider
     final actions = widget.actions;
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (context) => Stack(children: [
-        Positioned.fill(
-          child: GestureDetector(
-            onTap: _toggle,
-            child: FadeTransition(
-              opacity: CurvedAnimation(parent: _c, curve: const Interval(0, .5)),
-              child: ColoredBox(color: theme.colorScheme.scrim.withValues(alpha: .38)),
+      overlayChildBuilder: (context) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: _toggle,
+              child: FadeTransition(
+                opacity: CurvedAnimation(parent: _c, curve: const Interval(0, .5)),
+                child: ColoredBox(color: theme.colorScheme.scrim.withValues(alpha: .38)),
+              ),
             ),
           ),
-        ),
-        Positioned(
-          left: 0,
-          top: 0,
-          child: CompositedTransformFollower(
-            link: _link,
-            targetAnchor: Alignment.bottomRight,
-            followerAnchor: Alignment.bottomRight,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-              for (final (i, action) in actions.indexed)
-                _ActionRow(
-                  action: action,
-                  animation: CurvedAnimation(
-                    parent: _c,
-                    curve: Interval(.08 * (actions.length - 1 - i), (.55 + .08 * (actions.length - 1 - i)).clamp(0, 1), curve: motionLand),
-                    reverseCurve: Curves.easeInCubic,
-                  ),
-                  onTap: () async {
-                    await _toggle();
-                    action.onPressed();
-                  },
-                ),
-              _fab(inOverlay: true),
-            ]),
+          Positioned(
+            left: 0,
+            top: 0,
+            child: CompositedTransformFollower(
+              link: _link,
+              targetAnchor: AlignmentDirectional.bottomEnd.resolve(Directionality.of(context)),
+              followerAnchor: AlignmentDirectional.bottomEnd.resolve(Directionality.of(context)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (i, action) in actions.indexed)
+                    _ActionRow(
+                      action: action,
+                      animation: CurvedAnimation(
+                        parent: _c,
+                        curve: Interval(
+                          .08 * (actions.length - 1 - i),
+                          (.55 + .08 * (actions.length - 1 - i)).clamp(0, 1),
+                          curve: motionLand,
+                        ),
+                        reverseCurve: Curves.easeInCubic,
+                      ),
+                      onTap: () async {
+                        await _toggle();
+                        action.onPressed();
+                      },
+                    ),
+                  _fab(inOverlay: true),
+                ],
+              ),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
       child: CompositedTransformTarget(
         link: _link,
         child: AnimatedBuilder(
@@ -242,7 +258,7 @@ class _ActionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14, right: 4),
+      padding: const EdgeInsetsDirectional.only(bottom: 14, end: 4),
       child: AnimatedBuilder(
         animation: animation,
         builder: (context, row) {
@@ -251,23 +267,35 @@ class _ActionRow extends StatelessWidget {
             opacity: v.clamp(0.0, 1.0),
             child: Transform.translate(
               offset: Offset(0, (1 - v) * 28),
-              child: Transform.scale(scale: .7 + .3 * v, alignment: Alignment.centerRight, child: row),
+              child: Transform.scale(
+                scale: .7 + .3 * v,
+                alignment: AlignmentDirectional.centerEnd.resolve(Directionality.of(context)),
+                child: row,
+              ),
             ),
           );
         },
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Material(
-            color: scheme.surface,
-            elevation: 2,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Text(action.label, style: Theme.of(context).textTheme.labelLarge),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Material(
+              color: scheme.surface,
+              elevation: 2,
+              borderRadius: BorderRadius.circular(10),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                child: Text(action.label, style: Theme.of(context).textTheme.labelLarge),
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          FloatingActionButton.small(heroTag: null, onPressed: onTap, tooltip: action.label, child: Icon(action.icon)),
-        ]),
+            const SizedBox(width: 12),
+            FloatingActionButton.small(
+              heroTag: null,
+              onPressed: onTap,
+              tooltip: action.label,
+              child: Icon(action.icon),
+            ),
+          ],
+        ),
       ),
     );
   }

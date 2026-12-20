@@ -24,21 +24,25 @@ class MotionPageTransitionsBuilder extends PageTransitionsBuilder {
   Duration get transitionDuration => const Duration(milliseconds: 420);
 
   @override
-  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
-          Animation<double> secondaryAnimation, Widget child) =>
-      MotionSharedAxis(animation: animation, secondaryAnimation: secondaryAnimation, child: child);
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => MotionSharedAxis(animation: animation, secondaryAnimation: secondaryAnimation, child: child);
 }
 
 /// A route using the shared-axis transition.
 class MotionPageRoute<T> extends PageRouteBuilder<T> {
   MotionPageRoute({required WidgetBuilder builder, super.settings})
-      : super(
-          transitionDuration: const Duration(milliseconds: 420),
-          reverseTransitionDuration: const Duration(milliseconds: 340),
-          pageBuilder: (context, _, _) => builder(context),
-          transitionsBuilder: (context, animation, secondary, child) =>
-              MotionSharedAxis(animation: animation, secondaryAnimation: secondary, child: child),
-        );
+    : super(
+        transitionDuration: const Duration(milliseconds: 420),
+        reverseTransitionDuration: const Duration(milliseconds: 340),
+        pageBuilder: (context, _, _) => builder(context),
+        transitionsBuilder: (context, animation, secondary, child) =>
+            MotionSharedAxis(animation: animation, secondaryAnimation: secondary, child: child),
+      );
 }
 
 class MotionSharedAxis extends StatelessWidget {
@@ -98,31 +102,33 @@ class _MotionContainerState extends State<MotionContainer> {
     final rect = rectInNavigator(_key.currentContext!, navigator);
     final scheme = Theme.of(context).colorScheme;
     setState(() => _hidden = true);
-    navigator.push(_ContainerRoute(
-      source: rect,
-      radius: widget.closedRadius,
-      closedColor: widget.closedColor ?? scheme.surfaceContainerLow,
-      openColor: widget.openColor ?? scheme.surface,
-      scrim: scheme.scrim,
-      closed: widget.closedBuilder(context, () {}),
-      openBuilder: widget.openBuilder,
-      onDismissed: () {
-        if (mounted) setState(() => _hidden = false);
-      },
-    ));
+    navigator.push(
+      _ContainerRoute(
+        source: rect,
+        radius: widget.closedRadius,
+        closedColor: widget.closedColor ?? scheme.surfaceContainerLow,
+        openColor: widget.openColor ?? scheme.surface,
+        scrim: scheme.scrim,
+        closed: widget.closedBuilder(context, () {}),
+        openBuilder: widget.openBuilder,
+        onDismissed: () {
+          if (mounted) setState(() => _hidden = false);
+        },
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => Visibility.maintain(
-        visible: !_hidden,
-        child: Material(
-          key: _key,
-          color: widget.closedColor ?? Theme.of(context).colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(widget.closedRadius),
-          clipBehavior: Clip.antiAlias,
-          child: widget.closedBuilder(context, _open),
-        ),
-      );
+    visible: !_hidden,
+    child: Material(
+      key: _key,
+      color: widget.closedColor ?? Theme.of(context).colorScheme.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(widget.closedRadius),
+      clipBehavior: Clip.antiAlias,
+      child: widget.closedBuilder(context, _open),
+    ),
+  );
 }
 
 class _ContainerRoute<T> extends PageRoute<T> {
@@ -173,7 +179,12 @@ class _ContainerRoute<T> extends PageRoute<T> {
       openBuilder(context, () => Navigator.of(context).maybePop());
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     if (isMotionReduced(context)) {
       return FadeTransition(opacity: animation, child: child);
     }
@@ -182,43 +193,57 @@ class _ContainerRoute<T> extends PageRoute<T> {
       animation: animation,
       child: child,
       builder: (context, page) {
-        final curve = animation.status == AnimationStatus.reverse ? const Cubic(.3, 0, .2, 1) : const Cubic(.2, 0, 0, 1);
+        final curve = animation.status == AnimationStatus.reverse
+            ? const Cubic(.3, 0, .2, 1)
+            : const Cubic(.2, 0, 0, 1);
         final v = curve.transform(animation.value);
         if (animation.isCompleted) return page!;
         final rect = Rect.lerp(source, Offset.zero & screen, v)!;
         final closedOpacity = 1 - const Interval(0, .3).transform(v);
         final openOpacity = const Interval(.2, .6).transform(v);
-        return Stack(children: [
-          Positioned.fill(child: IgnorePointer(child: ColoredBox(color: scrim.withValues(alpha: .3 * v)))),
-          Positioned.fromRect(
-            rect: rect,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(lerpDouble(radius, 0, v)!),
-              child: ColoredBox(
-                color: Color.lerp(closedColor, openColor, openOpacity)!,
-                child: Stack(fit: StackFit.expand, children: [
-                  Opacity(
-                    opacity: openOpacity,
-                    child: FittedBox(
-                      fit: BoxFit.fitWidth,
-                      alignment: Alignment.topCenter,
-                      child: SizedBox.fromSize(size: screen, child: page),
-                    ),
-                  ),
-                  if (closedOpacity > 0)
-                    Opacity(
-                      opacity: closedOpacity,
-                      child: FittedBox(
-                        fit: BoxFit.fitWidth,
-                        alignment: Alignment.topCenter,
-                        child: SizedBox.fromSize(size: source.size, child: Material(color: closedColor, child: closed)),
-                      ),
-                    ),
-                ]),
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(color: scrim.withValues(alpha: .3 * v)),
               ),
             ),
-          ),
-        ]);
+            Positioned.fromRect(
+              rect: rect,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(lerpDouble(radius, 0, v)!),
+                child: ColoredBox(
+                  color: Color.lerp(closedColor, openColor, openOpacity)!,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Opacity(
+                        opacity: openOpacity,
+                        child: FittedBox(
+                          fit: BoxFit.fitWidth,
+                          alignment: Alignment.topCenter,
+                          child: SizedBox.fromSize(size: screen, child: page),
+                        ),
+                      ),
+                      if (closedOpacity > 0)
+                        Opacity(
+                          opacity: closedOpacity,
+                          child: FittedBox(
+                            fit: BoxFit.fitWidth,
+                            alignment: Alignment.topCenter,
+                            child: SizedBox.fromSize(
+                              size: source.size,
+                              child: Material(color: closedColor, child: closed),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
       },
     );
   }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'effects.dart';
 import 'navigation.dart' show motionEmphasized;
 import 'palette.dart';
+import 'labels.dart';
 
 /// Paints a moving sheen across every [SkeletonBox] below it.
 class MotionSkeleton extends StatefulWidget {
@@ -40,7 +41,7 @@ class _MotionSkeletonState extends State<MotionSkeleton> with SingleTickerProvid
     final light = base.computeLuminance() > .35;
     final sheen = Color.lerp(base, Colors.white, light ? .7 : .14)!;
     return Semantics(
-      label: 'Loading',
+      label: MotionLabels.of(context).loading,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _c,
@@ -76,20 +77,17 @@ class _Slide extends GradientTransform {
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, this.height = 14, this.radius = 7});
 
-  const SkeletonBox.circle({super.key, double size = 44})
-      : width = size,
-        height = size,
-        radius = size / 2;
+  const SkeletonBox.circle({super.key, double size = 44}) : width = size, height = size, radius = size / 2;
 
   final double? width;
   final double height, radius;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(color: MotionPalette.of(context).muted, borderRadius: BorderRadius.circular(radius)),
-      );
+    width: width,
+    height: height,
+    decoration: BoxDecoration(color: MotionPalette.of(context).muted, borderRadius: BorderRadius.circular(radius)),
+  );
 }
 
 /// A ready-made placeholder row: avatar plus two lines.
@@ -98,19 +96,24 @@ class SkeletonListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(vertical: 10),
-        child: Row(children: [
-          SkeletonBox.circle(),
-          SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    padding: EdgeInsets.symmetric(vertical: 10),
+    child: Row(
+      children: [
+        SkeletonBox.circle(),
+        SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               FractionallySizedBox(widthFactor: .55, child: SkeletonBox(height: 13)),
               SizedBox(height: 8),
               SkeletonBox(height: 11),
-            ]),
+            ],
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 /// Cross-fades from [skeleton] to [child] when [loading] turns false, with
@@ -123,18 +126,21 @@ class MotionReveal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 420),
-        switchInCurve: motionEmphasized,
-        switchOutCurve: Curves.easeIn,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            position: Tween(begin: const Offset(0, .03), end: Offset.zero).animate(animation),
-            child: child,
-          ),
-        ),
-        child: loading
-            ? KeyedSubtree(key: const ValueKey('skeleton'), child: MotionSkeleton(child: skeleton))
-            : KeyedSubtree(key: const ValueKey('content'), child: child),
-      );
+    duration: const Duration(milliseconds: 420),
+    switchInCurve: motionEmphasized,
+    switchOutCurve: Curves.easeIn,
+    transitionBuilder: (child, animation) => FadeTransition(
+      opacity: animation,
+      child: SlideTransition(
+        position: Tween(begin: const Offset(0, .03), end: Offset.zero).animate(animation),
+        child: child,
+      ),
+    ),
+    child: loading
+        ? KeyedSubtree(
+            key: const ValueKey('skeleton'),
+            child: MotionSkeleton(child: skeleton),
+          )
+        : KeyedSubtree(key: const ValueKey('content'), child: child),
+  );
 }

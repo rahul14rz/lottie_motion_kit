@@ -5,7 +5,8 @@ import 'package:lottie/lottie.dart' show LottieComposition;
 
 /// Plays named segments (Lottie markers) of a [MotionLottie].
 ///
-/// Methods called before the animation has loaded wait for it.
+/// Methods that return a future wait for the animation to load. [seek] and
+/// [jumpTo] do nothing until it has.
 class MotionController {
   AnimationController? _animation;
   LottieComposition? _composition;
@@ -37,13 +38,12 @@ class MotionController {
   /// The segment [name] as start/end progress, clamped to 0..1 (marker
   /// maths can land a hair outside the range on the last frame).
   ({double start, double end}) marker(String name) {
-    final m = _composition!.getMarker(name) ??
-        (throw ArgumentError.value(name, 'name', 'No such marker in this animation'));
+    final m =
+        _composition!.getMarker(name) ?? (throw ArgumentError.value(name, 'name', 'No such marker in this animation'));
     return (start: m.start.clamp(0.0, 1.0), end: m.end.clamp(0.0, 1.0));
   }
 
-  Duration _span(double from, double to) =>
-      _composition!.duration * (to - from).abs();
+  Duration _span(double from, double to) => _composition!.duration * (to - from).abs();
 
   /// Plays [name] from its start to its end. With [instant], jumps to the end
   /// (use for reduced motion). Completes when the segment finishes; does not
@@ -84,8 +84,13 @@ class MotionController {
     final animation = _animation;
     if (animation == null) return;
     final m = marker(name);
-    await _run(animation.animateTo(m.start + (m.end - m.start) * t.clamp(0.0, 1.0),
-        duration: duration, curve: Curves.easeOutCubic));
+    await _run(
+      animation.animateTo(
+        m.start + (m.end - m.start) * t.clamp(0.0, 1.0),
+        duration: duration,
+        curve: Curves.easeOutCubic,
+      ),
+    );
   }
 
   /// Jumps to [progress] (0..1 over the whole file) without playing.
